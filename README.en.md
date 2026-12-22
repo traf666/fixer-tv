@@ -51,7 +51,7 @@ and sit through their ads.
 
 - **Free and without ads.** There are no ads in the app, and I do not plan to add any.
 - **Donations are optional.** The big «Support the project» button is for those who can and want to help. It is a
-  voluntary gift (by Russian bank card, YooMoney wallet or crypto), not a purchase: it unlocks nothing, and the app works the same without it.
+  voluntary gift (by Russian or international bank card, PayPal, YooMoney, Lava.top or crypto), not a purchase: it unlocks nothing, and the app works the same without it.
 - **I am not abandoning the app.** I fix bugs and release updates when time allows. I promise no deadlines or new features.
 
 ## 📺 About
@@ -418,6 +418,7 @@ everyone. Pick a method — a page with one QR code and a link or address will o
 
 <p align="center">
   <a href="donate/en/yoomoney.md"><img src="images/btn-yoomoney-en.png" width="300" alt="YooMoney · Russian bank card or wallet"></a>
+  <a href="donate/en/lavatop.md"><img src="images/btn-lavatop-en.png" width="300" alt="Lava.top · cards, PayPal, Apple Pay"></a>
 </p>
 
 > [!WARNING]
