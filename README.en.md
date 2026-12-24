@@ -39,7 +39,7 @@
 </p>
 
 > [!NOTE]
-> The latest version — the Download buttons above. What changed in each version — on the [releases page](https://github.com/traf666/fixer-tv/releases).
+> Current release — **0.12.286** (Download buttons above). What changed in each version — on the [releases page](https://github.com/traf666/fixer-tv/releases).
 
 <a id="why"></a>
 
@@ -70,26 +70,25 @@ and sit through their ads.
 
 - 📌 **Remembers everything you watched — in any source.** Season, episode, the minute you stopped and «watched» marks are
   kept on the TV box and tied to the movie, not to a site: start in one source, continue in another or in a torrent — from
-  the same moment. A source closed or went paid — your history stays. Backup included.
-- 🔔 **Tells you about new episodes by itself.** The app checks series from your bookmarks and «Continue watching», plus the ones you started or
-  finished, on its own — each one every hour. When a new episode is out and a source already has it with a voice-over, the
-  series appears in the «New episodes» section of the app and in the «New episodes» row on the Android TV home screen. Nothing to
-  look up or check by hand.
+  the same moment. A source closed or went paid — your history stays. Backups and home-network sync between TV boxes are included.
+- 🔔 **Tells you about new episodes by itself.** By default, the app tracks series from the selected «Bookmarks» folders
+  (tracking «Continue watching» can be enabled separately). The check mode is configurable: «Periodically» (catches up on a missed check automatically),
+  «Only on open», or «Manually only». A minimum quality threshold is available («Any», «720p+», «1080p+»). New episodes
+  appear in «New episodes» (with an indicator dot in the sidebar menu) and in the «New episodes» row on the Android TV home screen.
 - **Completely free.** No ads, no subscriptions, no paid tiers — everything is open to everyone.
-- **Switches sources by itself.** If a video does not start or stops midway, the app continues in the next source from
-  the same moment. Nothing to pick by hand. Once a day the app checks the sources on fresh films and episodes and measures
-  how fast the video goes — slow ones are tried after fast ones. If the video gets
-  slower than needed while watching, the app switches to a faster route from the same spot by itself.
-- **Torrents with no setup.** TorrServer is built in and starts by itself — no separate app to install. About 5 minutes
-  of video ahead are buffered on the device storage, sized by the file size and film length: seeking inside the buffer
-  is almost instant, and the buffer is deleted after watching. Have your own TorrServer — enter its address; if it does not
-  answer, the app switches back to the built-in one.
-- **Control from your phone.** A web panel on the home network: sign-in, all settings, search from your phone, report wizard, the log, backups and support links — opened by a
-  QR code on the screen.
-- 👨‍👩‍👧 **A profile for everyone in the family.** Each has its own watch history, bookmarks, new episodes and settings.
+- **Switches sources and backup video servers by itself.** If a video does not start or stops midway, the app tries a backup
+  video server and continues in the next source from the same moment. Nothing to pick by hand. Sources are tested on fresh
+  films and episodes with real stream speed measurement — slow ones are tried after fast ones.
+- **Torrents with no setup.** Built-in TorrServer MatriX.152 starts automatically and shuts itself down after 10 minutes idle,
+  freeing memory. A 5–30 minute video buffer lives on internal storage, in memory, or on a USB drive (1–8 GB limit) and is deleted after watching.
+  You can save up to two custom TorrServer addresses per profile or hand off playback to an external TorrServe MatriX app; if a custom server
+  does not respond, the app falls back to the built-in one.
+- **Control from your phone.** A web panel on the home network: site sign-in, all settings, custom background image upload, search from your phone,
+  report wizard, the log, backups and support links (YooMoney and Lava.top) — opened by a QR code on the screen.
+- 👨‍👩‍👧 **A profile for everyone in the family.** Each has its own watch history, bookmarks, new episodes, appearance and settings.
   A kids profile has an allowed age, a parent PIN and a daily time limit.
-- **Protected updates.** Every release is signed: the app checks the signature and the checksum and will not install a
-  replaced file.
+- **Protected updates with automatic backup.** Before installing an in-app update, the app automatically creates a backup.
+  Every release is signed: the app verifies the digital signature and checksum and will not install a replaced file.
 
 <a id="features"></a>
 
@@ -97,21 +96,21 @@ and sit through their ads.
 
 Tap an item to open its description with a screenshot and the path in the app.
 
-- 🎬 [**Catalog**](#f-catalog) — new releases (including direct site shelves), movies, series, cartoons and anime; filters by year, title language, rating source and sorting.
-- 🔎 [**Search**](#f-search) by title, with suggestions, recent queries, voice input and typing from your phone via QR.
-- 🎞️ [**Movie page**](#f-page) — description, configurable TMDB, Kinopoisk and IMDb ratings, cast, franchise parts, reviews, trailer picker (YouTube and Rutube), bookmarks.
-- 🔀 [**Several video sources**](#f-sources) — movies, series and anime; quality and number of voice-overs at a glance; if one fails, the app takes the next.
-- 📂 [**Seasons, episodes and voice-overs**](#f-episodes) — episode sorting, watched marks, voice-over shares.
-- ▶️ [**Player**](#f-player) — fast start, voice-over and source right in the player, «Sound» button (5.1 and stereo speech boost, up to +20 dB), subtitles, speed up to 1.75×, zoom, sleep timer, intro skip.
-- ⏯️ [**Continue watching, Bookmarks, New episodes**](#f-continue) — resume where you stopped, your own folders (also via long OK), new episodes.
-- ⬇️ [**Downloads**](#f-downloads) — save a movie or an episode and watch offline.
-- 🧲 [**Torrents**](#f-torrents) — releases right on the movie page, two-row filters by quality (multiple at once), size, voice-over and date; built-in or your own TorrServer.
-- 🧒 [**Kids mode**](#f-kids) with a PIN, kids profiles with a time limit, hidden countries.
-- 👥 [**Profiles**](#f-profiles) — for everyone in the family: own history, bookmarks and settings.
-- 🎨 [**Appearance**](#f-look) — 5 themes, highlight color, three text sizes, number of columns, rating order, flags, age and quality badges on covers, language.
-- 📱 [**Web panel**](#f-panel) — settings, search, report wizard and project support from your phone on the home network.
-- 💾 [**Backup**](#f-backup) of history, bookmarks and settings («Merge» / «Replace») — to a folder or a USB drive.
-- 🔄 [**Updates itself**](#f-update) — every update is checked by signature.
+- 🎬 [**Catalog**](#f-catalog) — 4 sections, 4 direct site new-release shelves, unified «Filter and order» on 11 screens (exclude genres and folders via long OK), Android TV channels («Main», «New episodes», «Continue watching»).
+- 🔎 [**Search**](#f-search) — suggestions, «е/ё» equivalence, fallback search across enabled sources, clear history, voice input and typing from your phone via QR.
+- 🎞️ [**Movie page**](#f-page) — description, TMDB, Kinopoisk and IMDb ratings, age rating, cast, franchise parts, tabbed reviews, trailer picker (Rutube and YouTube), bookmarks.
+- 🔀 [**Several video sources**](#f-sources) — 17 online sources for movies, series and anime, backup video servers, real-stream self-check, custom server and voice-over filtering.
+- 📂 [**Seasons, episodes and voice-overs**](#f-episodes) — episode lists filled in from sources, titles from HDrezka schedule, accurate multi-season matching, voice-over shares.
+- ▶️ [**Player**](#f-player) — Media3 + backup VLC, FFmpeg audio decoder, speed 0.50× to 2.50× (0.05× step), 5.1 & stereo speech boost, AFR, seek thumbnails, playback clock, smart autoplay and intro skip.
+- ⏯️ [**Continue watching, Bookmarks, New episodes**](#f-continue) — resume where you stopped, custom folders with long-OK exclusion, minimum quality for new episodes and home-network sync between TV boxes.
+- ⬇️ [**Downloads**](#f-downloads) — download movies, episodes and seasons for offline viewing, own filter and cover ratings.
+- 🧲 [**Torrents**](#f-torrents) — built-in TorrServer MatriX.152 with auto-shutdown, updatable mirrors, fallback catalogs, optional search result storage and two-row filters.
+- 🧒 [**Kids mode**](#f-kids) — age limit, parent PIN, kids profiles with time limits, hidden countries, content types and individual titles.
+- 👥 [**Profiles**](#f-profiles) — for everyone in the family: own history, bookmarks, appearance, site sign-ins and settings.
+- 🎨 [**Appearance**](#f-look) — 10 themes, 6 highlight colors, custom background image, «Fill / Outline», 4 text sizes (up to 150%), 2 or 3 full rows, country/age/quality badges, dimming watched posters, clock, 4 splash screens («New Year 2027» by default).
+- 📱 [**Web panel**](#f-panel) — settings, background upload, search, reports, backups and support links (YooMoney and Lava.top) from your phone on the home network.
+- 💾 [**Backup and restore**](#f-backup) — manual and automatic backups (including before every update), «Merge / Replace» modes and automatic transfer on reinstall.
+- 🔄 [**App update**](#f-update) — auto-check at startup, backup before installing, digital signature verification and «App cache» cleanup.
 
 <a id="gallery"></a>
 
@@ -125,8 +124,12 @@ Tap an item to open its description with a screenshot and the path in the app.
 <details>
 <summary><b>🎬 Catalog</b></summary>
 
-Home is a grid of poster tiles. Sections are clearly separated: «Movies» (live-action), «Series», «Cartoons» (including animated series), and «Anime» (series and feature films); Home also offers direct «Filmix New Releases», «HDrezka New Releases», and «Hot new releases on HDrezka» shelves. The section menu is on the left: pressing OK moves focus straight into the section content. «Filter and order» picks the collection, type, country, years (From–To range or any set with checkboxes), genre, title language («All / Russian / Foreign»), rating source («Auto · TMDB · Kinopoisk · IMDb»), bookmark folder, and hides unreleased titles; a live filtering status bar appears at the top with «Stop filtering» and «Load more». Long OK in the filter panel applies the choice immediately without closing the panel; long Right on a tile opens the filter right away. The Back button behavior in root sections can be configured (exit right away with double Back or open the left menu first), while holding Back on any nested screen outside the player jumps straight to the left menu. In «Settings → Catalog Storage» you can cache public catalog data in internal storage or on USB/SD with size and age limits. The Android TV home screen can show both «New episodes» and «Main» channels.
-**Where:** Home · menu — Left · Home → Filter and order · Settings → Home and menu · Catalog Storage.
+Home is a grid of poster tiles. Sections are clearly separated: «Movies» (live-action), «Series», «Cartoons» (with a «Format» filter: «Feature films» and «Animated series»), and «Anime» (series and feature films). Home offers 4 direct site shelves: «Filmix New Releases», «HDrezka New Releases», «Hot new releases on HDrezka», and «Latest additions on HDrezka» (available even with the TMDB catalog enabled, for both guests and signed-in accounts); «Collections» labels whether each shelf comes from TMDB or HDrezka.
+
+The left sidebar menu can overlay content or shift it to the right, and can auto-collapse after opening a section; the «New episodes» menu item displays an indicator dot when new episodes are waiting. The unified «Filter and order» dialog works across all 11 screens («Home», «Movies», «Series», «Cartoons», «Anime», «New episodes», «Continue watching», «Bookmarks», «Search», «Person», «Downloads»): collection, type (including «Show»), multiple countries at once, year range or checkboxes, genres (long OK excludes a genre), title language («All / Russian / Foreign»), rating source («Auto · TMDB · Kinopoisk · IMDb»), hiding unreleased titles, and a unified «Folder» row (short OK selects multiple folders, long OK excludes a folder, and general sections keep «Not in bookmarks»). More cards load automatically as you scroll, with a live status bar at the top featuring «Stop filtering» and «Load more». Long OK inside the filter panel applies changes immediately without closing it; long Right on a tile opens the filter right away. Back-button behavior in root sections is configurable (exit immediately with double Back or open the left menu first), while holding Back on any nested screen outside the player jumps straight to the left menu.
+
+In «Settings → Catalog Storage» you can enable an optional local cache of public catalog data in internal storage or on USB/SD with size and age limits. On Android TV 8+, the home screen supports «Main», «New episodes», an optional separate «Continue watching» row, and the system «Watch Next» row — posters show properly in third-party launchers and persist after a reboot, and launching an episode opens the player straight away without flashing lists.
+**Where:** Home · menu — Left · «Filter and order» · Settings → Home and menu · Catalog Storage.
 
 <img src="images/en/01-glavnaya.jpg" width="100%" alt="Home">
 <p>
@@ -142,7 +145,7 @@ Home is a grid of poster tiles. Sections are clearly separated: «Movies» (live
 <details>
 <summary><b>🔎 Search</b></summary>
 
-Suggestions as you type, recent queries, its own «Filter and order», and two layouts to choose from in settings: «Search A» (result tiles below across the full width) or «Search B» (tiles on the right so the on-screen keyboard does not cover results). Long OK in the search box opens the clipboard menu (clear, copy, cut, paste). Voice search (including Android TV 14 with a fallback system recognizer and focus jumping straight to the first result) and «Type on phone» via a QR code with confirmation on the TV screen; initial search focus can be configured. You can also search from other apps: year and type are matched accurately and results open right away.
+Suggestions as you type, «е/ё» equivalence for Russian queries, fallback search across enabled source sites (when a title is missing in TMDB), recent queries with a «Clear search history» button for the current profile, its own «Filter and order», and two layouts to choose from in settings: «Search A» (result tiles below across the full width) or «Search B» (tiles on the right so the on-screen keyboard does not cover results). Long OK in the search box opens the clipboard menu (clear, copy, cut, paste). Voice search (including Android TV 14 with a fallback system recognizer) jumps focus straight to the first found card, and pressing Up from the first row focuses the microphone without opening the on-screen keyboard; initial search focus can be configured (input field or microphone). «Type on phone» opens QR input with confirmation on the TV screen. You can also search from other apps and via Android TV global search — year and type are matched accurately.
 **Where:** Menu → Search · Settings → Home and menu.
 
 <img src="images/en/02-poisk.jpg" width="100%" alt="Search">
@@ -155,8 +158,9 @@ Suggestions as you type, recent queries, its own «Filter and order», and two l
 <details>
 <summary><b>🎞️ Movie page</b></summary>
 
-A large poster (classic layout by default or compact «Auto fit» with a tight header aligned to the poster bottom in «Settings → Appearance»), description, TMDB, Kinopoisk and IMDb ratings (order is customizable), and for series a status line: airing or ended, how many episodes are out, when the next one comes (without showing unreleased episodes that lack an air date). The main button shows what will play: source, voice-over and quality. The «Continue» bar and icons: download, «Where to watch» (sources and torrent releases), «Search torrents», «Description», reviews (including Filmix and Seasonvar without sign-in, with a focusable «Show spoiler» button), bookmarks, a trailer picker dialog on OK with 16:9 previews (YouTube and Rutube right in the built-in player with irrelevant clips filtered out), rate. Card buttons and bottom rows can be customized in «Settings → Home and menu». An «Actors and directors» row with photos and roles leads to the redesigned Person page (focus starts at the top on the biography with age and life dates, full grid of works, «All / Movies / Series» tabs and «Actor / Director» split); a «Similar» row; films of a series get an extended «Franchise parts» row (with Wikidata support) sorted by release date; long rows include an «All · N» button for a full grid.
-Long OK on a tile → «Select»: several titles at once, to mark as watched or sort into bookmark folders.
+A large poster (classic layout by default or compact «Auto fit» in «Settings → Appearance») with priority loading for the main poster and visible covers, three title display modes in the header («App language only», «Both titles», «Original only»), description, TMDB age rating, TMDB, Kinopoisk (loaded from an exact HDrezka match when missing in TMDB) and IMDb ratings (order customizable via long OK), and for series a status line: airing or ended, how many episodes are out, and when the next one comes (without prematurely showing unreleased episodes lacking air dates). When the page is ready, remote focus always lands on the main «Watch» / «Continue» button, showing what will play: source, voice-over and quality (or the selected torrent track and subtitles).
+
+Card buttons: download, «Where to watch» (sources and releases), «Search torrents», «Description», reviews (including HDrezka, Filmix and Seasonvar without sign-in, with source tabs when multiple sites respond and inline spoilers), bookmarks (highlighted with the accent color when saved), a trailer picker dialog on OK with 16:9 previews (Rutube in the built-in player and YouTube), and your TMDB rating. Card buttons and bottom rows can be customized and hidden in «Settings → Home and menu». An «Actors and directors» row with photos and roles (including Filmix cards) opens the Person page with a large portrait, initial focus on the biography with age and life dates, a full grid of works (4 to 8 columns or «Same as Home»), «All / Movies / Series / Director» tabs, and «Refresh order» to apply newly loaded ratings. There is also a «Similar» row (its «All» grid matches Home columns) and an extended «Franchise parts» row (with Wikidata support) sorted by release date. Long OK on a tile → «Select»: pick several titles at once to mark as watched, sort into bookmark folders, or hide.
 **Where:** tile → OK.
 
 <img src="images/en/03-kartochka.jpg" width="100%" alt="Movie page">
@@ -173,8 +177,15 @@ Long OK on a tile → «Select»: several titles at once, to mark as watched or 
 <details>
 <summary><b>🔀 Several video sources</b></summary>
 
-The «Sources» window shows where the movie is available, how many voice-overs and what quality (long OK picks a quality for that playback; settings let you choose whether online sources or torrents appear first). A wide set of free sources is supported for movies, series (Vibix, CVH and others) and anime (AniLibria, AniBoom, AniDub, DreamCast, Kodik, AnimeVost and others). Sources are queried in parallel, and if a video does not start or stops midway, the app continues in the next source from the same moment. Backup channel server lists use multi-level protection that skips broken entries and falls back to the last working copy. Settings show which sources work now, their order and convenient voice-over search and filtering («All / Show / Hide / Favorites», marked with «★»).
-**Where:** Movie page → Where to watch · Settings → Sources.
+Supports **17 online sources** for movies, series and anime: HDrezka, CVH, Filmix, Alloha, Vibix, Collaps, AniLibria, Gencit, AniBoom, AniDub, DreamCast, Kodik, AnimeVost, Amedia, HDVB, Seasonvar and Kinoteatr.kg (the list on a card depends on the title, region and profile settings). Sources are queried in parallel, and the «Sources» window shows quality and voice-over counts; long OK picks a specific quality for that launch, and settings let you choose whether online sources or torrents appear first. Alloha, AniLibria and HDrezka guest mirrors use backup video servers with fast auto-switching; if a video does not start or stops midway, the app continues in the next source from the same moment.
+
+«Settings → Sources» offers real-stream self-checks (filters out empty responses and HTML placeholders, showing an intermediate yellow status when a stream could not be tested), source reordering via long OK, and convenient voice-over management: search by name, «All / Show / Hide / Favorites» filters, long OK on a voice-over («Mark as favorite» / «Hide voice-over»), and bulk «Enable all / Disable all» buttons with confirmation while preserving favorites.
+
+- **HDrezka:** curated built-in mirror list (31 active mirrors), Anubis verification and mirror health tracking; a custom mirror works without signing in (and is selected right after adding). If a signed-in account hits a subscription page, «Continue watching» and «Bookmarks» are preserved and playback automatically tries working guest mirrors. (Guest playback depends on mirror availability and some voice-overs may require Premium.)
+- **Filmix:** sign in with a 4-digit code and QR (on TV and from your phone) or username and password (with an explicit warning about HTTP transmission). Free signed-in accounts play up to 720p, PRO up to 1080p, PRO+ up to 4K (including HEVC and AC3 audio); temporary server failures no longer silently downgrade signed-in accounts to ad-supported 480p guest streams. Supports a per-profile «Custom mirror», a single «Channel for Filmix» setting («Auto / Direct internet / Backup channel» for site, sign-in, posters and video, including VLC), and bookmark sync («Favorites» and «Watch later»).
+- **Seasonvar:** optional «Watch later» folder sync (off by default). If a Filmix, Seasonvar or HDrezka sign-in expires, a warning appears in «Services», «Where to watch» and the web panel.
+- **Network:** «Settings → Network» separates the connection mode («Direct», «Auto», «Always via selected server») from the server («Fixer TV backup channel» or «My server» — link, manual entry, text/Base64/YAML subscription or SOCKS5, using local device DNS and automatic compatibility tuning). Server lists skip broken entries and fall back to the last working copy, and servers returning a 403 protection page for Filmix are filtered out. «Routes and diagnostics» shows per-site routes and speed measurements.
+**Where:** Movie page → Where to watch · Settings → Sources · Settings → Services · Settings → Network.
 
 <img src="images/en/04-istochniki.jpg" width="100%" alt="Movie sources">
 <p>
@@ -190,7 +201,7 @@ The «Sources» window shows where the movie is available, how many voice-overs 
 <details>
 <summary><b>📂 Seasons, episodes and voice-overs</b></summary>
 
-Seasons, episode order, how much is left to watch; smooth performance even on long-running series with dozens of seasons, and accurate episode matching for multi-season series and anime. Opening «Select episode» focuses the current episode right away, with a wider left column for long titles. Voice-overs — with their share of episodes and the latest episode.
+Seasons, episode order (oldest first, newest first, or by date), and how much is left to watch; incomplete TMDB episode lists are automatically supplemented with released episodes from sources, and episode titles are pulled from the HDrezka schedule. Multi-season series and anime with shifted numbering are matched accurately. Opening «Select episode» focuses the current episode right away, pressing Right from the season list jumps to the relevant episode, and the left column is widened for three-digit episode numbers (100–999) and long titles. Long OK on an episode opens its sources, «watched up to this episode», and download actions. Voice-overs show their share of episodes and latest released episode (percentages can be hidden in «Settings → Player → Sound & Subtitles»).
 **Where:** Series page → Episodes · Sources → series source.
 
 <p>
@@ -206,7 +217,11 @@ Seasons, episode order, how much is left to watch; smooth performance even on lo
 <details>
 <summary><b>▶️ Player</b></summary>
 
-Fast playback launch from already loaded card data and instant opening of the «Source and voice-over» menu (long OK picks a specific quality). On the player panel: subtitles, speed (up to 1.75×), «Sound» button (toggles 5.1 and stereo speech boost live with zero audio delay, volume levelling and general boost up to +20 dB), zoom, sleep timer (transfers remaining time when switching players), «ends at …», «To start», and for series — next episode (without false calendar prompts for unreleased episodes) and intro skip (auto or with the Skip button; for anime — by AniLibria marks and the AniSkip database). Bar buttons and their order are customizable (shared across both players), and hold-seek behavior (smooth, with acceleration, step repeat) and speed can be chosen; seek thumbnails, exact position saving after seeking, and double-Back exit are available. The built-in player handles video files and links from other apps via «Open with», and VLC supports streams with a Referer header directly. Player settings are organized into «General», «Built-in player», «VLC player», and «Sound & Subtitles». The built-in player's video buffer — in memory or on the TV box disk (in your own folder, e.g. a USB stick), with the limit you choose. On pause the screen is not kept on — the TV screensaver starts as set in the system; the TV was turned off in the middle of a movie — after turning on, its card opens with «Continue».
+Two built-in players — primary (Media3) and backup (VLC) — plus an external player option separately for online sources and torrents. Fast playback launch from already loaded card data and instant opening of «Source and voice-over» (long OK picks a specific quality). On the player panel: subtitles, **speed from 0.50× to 2.50× in 0.05× steps** (VLC plays at 1× in passthrough mode), «Sound» button (live volume levelling, 5.1 and stereo speech boost, general boost up to +20 dB in Media3 and +6 dB in VLC, or Dolby/DTS passthrough to a receiver or soundbar), zoom, **refresh rate matching (auto frame rate, AFR)**, **playback clock** («With backdrop», «Plain», or «Off»), sleep timer (transfers remaining time across players), «ends at …», «To start», actual frame dimensions and quality label.
+
+On system audio decoder error (code 4003) or prolonged AC3/E-AC3 silence on Android 9 and earlier, the built-in player automatically switches to the bundled software FFmpeg decoder (AC3, E-AC3, DTS, TrueHD); decoder priority is configurable on TV, in the web panel and in backups. Smart autoplay checks the next episode 2–3 minutes before the end (including other sources and rewatching already completed series), asks before changing voice-overs or lowering quality, and avoids false transitions after long pauses, screensavers, or unreleased calendar dates. Intro and recap marks (AniLibria and AniSkip for anime) offer a «Skip» button (or automatic skipping); credits can be skipped with a button, and custom intro length can be set per series right in the player.
+
+Visible panel buttons are customizable (shared across both players), along with arrow step, tap acceleration, hold mode, **seek thumbnails** (3 sizes, separately per player), **mouse-wheel seeking**, touch scrubbing, improved air-mouse handling, headphone/remote media keys, and double-Back exit. A speed watchdog waits through startup/seek ramp-up before reacting, switching away from stalled routes or sources. The built-in player handles video files and links from other apps via «Open with», and VLC supports streams with a Referer header. Player settings are organized into «General», «Built-in player», «VLC player», and «Sound & Subtitles». The video buffer can live in memory, on internal storage, or in a custom folder (e.g. a USB stick) with a chosen limit. If the TV turns off mid-movie, turning it back on opens the movie page with «Continue».
 **Where:** while watching — Down · Settings → Player.
 
 <img src="images/en/05-pleer.jpg" width="100%" alt="Player">
@@ -223,8 +238,14 @@ Fast playback launch from already loaded card data and instant opening of the «
 <details>
 <summary><b>⏯️ Continue watching, Bookmarks, New episodes</b></summary>
 
-Resume where you stopped (torrents show the selected voice-over and subtitles), a finished episode moves on to the next released one; bookmarks in your own folders; «New episodes» tracks series from bookmarks and «Continue watching», with quiet preloading when pausing focus. In «Continue watching» and «New episodes», long OK lets you toggle bookmark folders directly without closing the menu. A tile shows its folder badge; «Filter and order» in any section can filter by folder. Watch positions and «watched» marks can be shared with other TV boxes at home — paired by a code, without sites or third-party servers (Settings → Services → Other TV boxes at home).
-**Where:** Menu → Continue watching · Bookmarks · New episodes.
+«Continue watching» remembers where you stopped (showing the selected torrent audio track and subtitles), displays the watch date separately and hints at confirmed new episodes; with high watched thresholds and after skipping credits, finished episodes count accurately without getting stuck in «New episodes» or showing a stale «New» badge. Progress and source badges outside «Continue watching» can be toggled in «Settings → Appearance».
+
+In «Bookmarks», you can create, rename and delete custom folders, move cards between them, jump straight into any folder containing a card and return to «All folders»; the «HDrezka» folder label appears only while site sync is active. In «Continue watching» and «New episodes», long OK toggles bookmark folders without closing the menu; all three sections share the unified «Folder» filter row (long OK to exclude) and the «Voice-overs» filter.
+
+By default, «New episodes» tracks selected «Bookmarks» folders (tracking «Continue watching» is a separate toggle). Check modes include «Periodically» (with automatic catch-up after missed runs), «Only on open», and «Manually only», plus a «Check new episodes now» button and a minimum quality threshold («Any», «720p+», «1080p+») for the list, notifications and «Watch» button; changing site sign-ins never wipes discovered new episodes.
+
+In «Settings → Services → Other TV boxes at home», watch positions, «watched» marks, **bookmarks and local folders** can be shared profile-to-profile with other TV boxes on your home network — paired by a code with no external servers, with separate sync modes («Auto», «Manual only», «Off») for «Continue watching» and «Bookmarks».
+**Where:** Menu → Continue watching · Bookmarks · New episodes · Settings → New episodes · Services → Other TV boxes at home.
 
 <img src="images/en/10-dosmotret.jpg" width="100%" alt="Continue watching">
 <p>
@@ -240,7 +261,7 @@ Resume where you stopped (torrents show the selected voice-over and subtitles), 
 <details>
 <summary><b>⬇️ Downloads</b></summary>
 
-A movie or an episode is saved by the built-in downloader to the folder you choose, with space and speed limits; downloaded series play reliably offline. Sorted newest first by default, with its own «Filter and order» and cover ratings.
+Movies, episodes and full seasons are saved by the built-in or an external downloader to the folder you choose, with space and speed limits, progress, speed, ETA, pause and retry. Downloaded series play reliably offline. Sorted newest first by default, with its own «Filter and order» and cover ratings. If a file is already gone from disk, its entry is removed cleanly, and stale or unverified entries can be cleared via «Remove entry from list» without touching files on disk or a disconnected USB drive.
 **Where:** Movie page → Download · Menu → Downloads · Settings → Downloads.
 
 <img src="images/en/29-zagruzki-nastrojki.jpg" width="100%" alt="Downloads">
@@ -253,12 +274,11 @@ A movie or an episode is saved by the built-in downloader to the folder you choo
 <details>
 <summary><b>🧲 Torrents</b></summary>
 
-Releases appear as the «Torrents» row in the «Sources» window. TorrServer is built into the app and starts by itself.
-A few minutes of video ahead are buffered (on disk or in a folder — 5 to 30 min, your choice); you choose where: on the device storage, in memory or in your own folder
-(for example, a flash drive), with a 1–8 GB limit; the buffer is deleted after watching. If a torrent has no peers for 15 s, the app takes the next one by itself. Subtitles from the release (.srt, .ass) are added by themselves, and the selected audio track and subtitles are remembered; a DVD in several parts plays the whole film in a row, and in VLC watch positions are saved accurately by the card's season/episode even when release numbering is shifted. The «Torrents» window has parsed release tags and a two-row filter bar: select multiple qualities at once (for example, 1080p and 4K), «HDR / SDR», size (including manual From–To), voice-over (including «Original»), season and release date, sorting by seeds, date and size. If the main search does not respond, the app searches backup sites. You can set your own TorrServer and your own torrent search (Jackett or
-JacRed) — the lists are merged without duplicates. Releases are searched on all search sites at once, by the film's
-number and by title; those without Russian audio go to the end. While a release sends its file list, the wait progress is
-shown; if it fails, the app suggests a neighbouring one. While a release gets ready (including before launching an external player), its speed, peers and whether it keeps up are shown. A release can be saved in TorrServer (long-press OK in the «Torrents» window); then the menu gets a «Torrents» section with all TorrServer releases.
+Releases appear as the «Torrents» row in «Sources». Built-in **TorrServer MatriX.152** starts automatically when needed and **shuts down after 10 minutes idle** to save memory. Settings let you check the built-in TorrServer version/updates and control upload («Off», «Limited» with a speed cap, or «Unlimited»). A 5–30 minute video buffer sits on device storage, in memory, or in a custom folder (e.g. a USB drive) with a 1–8 GB limit and is removed after watching. Up to **two custom TorrServer addresses** can be saved per profile (pick primary, secondary or built-in), or hand off releases to an external **TorrServe MatriX** app.
+
+Multi-tier torrent search runs by film ID and title: an updatable signed mirror list with automatic cooldown for failing addresses (reset on network change), fallback independent catalogs (Torrentio, RuTor, Knaben, plus AniLiberty and Nyaa for anime with automatic backup-channel fallback on network restrictions), and improved matching for anime series and short titles. You can add a custom search server (Jackett or JacRed) with simplified URL entry (no scheme needed, `:443` hidden, «Clear key» button) — results merge without duplicates. Optional «Search result storage» (off by default, internal storage or USB, 1 MB–4 GB, 1–180 days) shows saved lists instantly while a fresh search runs.
+
+The «Torrents» window displays release tags and a two-row filter bar: select multiple qualities at once (e.g. 1080p and 4K), «HDR / SDR / All», size (including manual From–To), voice-over (including «Original»), season, date, sorting by seeds, date and size, in-list search and reorderable top buttons. If a release has no peers for 15 s, the app moves to the next one. Subtitles (.srt, .ass) attach automatically, and selected audio tracks and subtitles are remembered across both players and displayed in «Continue watching». Multi-part DVDs play continuously. While a release prepares (including before an external player launches), speed, video bitrate and peers are shown; long OK saves a release to TorrServer and adds a «Torrents» menu section.
 **Where:** Movie page → Where to watch → Torrents · Settings → Torrents.
 
 <img src="images/en/29b-torrenty-nastrojki.jpg" width="100%" alt="Torrents">
@@ -271,9 +291,9 @@ shown; if it fails, the app suggests a neighbouring one. While a release gets re
 <details>
 <summary><b>🧒 Kids mode</b></summary>
 
-The allowed age; the mode is protected with a PIN. Tightening restrictions immediately updates Android TV home rows, cards, episodes, downloads and bookmarks; site new-release shelves without confirmed age ratings are hidden; torrent search, restoring other profiles' backups and installing updates require an adult PIN. Movies from chosen countries can be hidden.
-A kids profile always has kids mode on: time per day and allowed hours; a warning 5 minutes before the end, and only
-an adult with the PIN can extend the time or switch the profile.
+The allowed age is protected with a parent PIN (separate from a profile sign-in PIN). Tightening restrictions immediately updates Android TV home rows, cards, episodes, downloads and bookmarks; site new-release shelves without confirmed age ratings are hidden; torrent search, restoring other profiles' backups and installing updates require the parent PIN. External players and trailers are unavailable in kids profiles. Under «Settings → Hidden», you can hide specific countries, **content types** and individual titles (applies across search, filmographies, notifications and TV home rows).
+
+A kids profile always has kids mode on: daily time limit and allowed hours, a warning 5 minutes before time is up, and only an adult with the PIN can extend time or switch profiles; the phone web panel shows daily screen time and history.
 **Where:** Settings → Kids mode · Settings → Hidden · kids profile → Settings → Kids mode.
 
 <p>
@@ -291,9 +311,7 @@ an adult with the PIN can extend the time or switch the profile.
 <details>
 <summary><b>👥 Profiles</b></summary>
 
-«Who is watching?» — a profile is created on first launch, and each one has its own history, resume points, bookmarks,
-new episodes and all settings. Adult or kids (with an age). Signing in to sites happens inside a profile, if you want.
-A profile can also be created from a phone via a QR code.
+«Who is watching?» — a profile is created on first launch, and each has its own history, resume points, bookmarks, new episodes, appearance, background image, site sign-ins and settings (device-wide settings are labeled separately). Adult or kids (with an age). A profile can also be created from a phone via a QR code; deleting a profile keeps a separate backup copy.
 **Where:** Menu → Profiles · long press OK on a profile — edit.
 
 <img src="images/en/14-uchetnye-zapisi.jpg" width="100%" alt="Profiles">
@@ -310,9 +328,9 @@ A profile can also be created from a phone via a QR code.
 <details>
 <summary><b>🎨 Appearance</b></summary>
 
-Theme (5 options, including a light one), highlight color, text size (three steps), number of columns, poster ratings (any combination of TMDB, Kinopoisk and IMDb, reorderable via long OK, or off), separate toggles for «Country flags on tiles», «Age rating on tiles» and «Quality badges on covers» (best available quality from online sources Alloha and Filmix — 4K, BDRip, WEB-DL, SD, TS; does not apply to torrents), movie card poster size («Large» or «Auto fit»), tile title and
-"year · genre" on the poster or below it, language, splash screen,
-what the menu shows, card buttons and rows, search layout and Back button behavior.
+**10 color themes** (including OLED black and light), **6 highlight colors**, focus style («Fill» or «Outline»), **background image** (built-in presets or upload your own from the box, USB or phone web panel), and poster backdrop. **4 text sizes (100%–150%)**, **4–8 columns** (plus a separate 4–8 column setting for the full actors and directors grid), and «Full rows on screen» («As before», «2 rows», or «3 rows» — auto-sizing tiles so the bottom row is never clipped).
+
+On covers: TMDB, Kinopoisk and IMDb ratings (any combination, reorderable via long OK), «Country on posters» («Hide», «Flag only», «Name only», «Flag and name»), age badge, «Quality badges on covers» (Alloha and Filmix — 4K, BDRip, WEB-DL, SD, TS; does not apply to torrents), «Last episode and date on posters», «Dim watched posters» (keeps the checkmark either way), «Progress and source on tiles», and label position (on or below the cover). On title pages: poster size («Large» or «Auto fit») and 3 header title modes. Also: **clock in sections and title pages**, **4 splash screens** («New Year 2027» by default) or «No splash screen», Russian and English languages, plus customization for the menu, top catalog buttons, card buttons and rows, search layout and Back button behavior.
 **Where:** Settings → Appearance · Home and menu.
 
 <p>
@@ -332,10 +350,7 @@ what the menu shows, card buttons and rows, search layout and Back button behavi
 <details>
 <summary><b>📱 Web panel</b></summary>
 
-Point your phone camera at the QR code — the box panel opens: sign-in, all settings (including «Catalog Storage» and sound), search from your phone, guided support report wizard, backups and a one-tap YooMoney link to support the project. All settings and phone search are strictly bound to the active profile on the TV. Works on the
-home network. The first time, the phone is paired with a code shown on the TV (the QR already contains it): an unpaired
-phone sees and changes nothing, and passwords and PINs from a paired phone reach the box encrypted. To unpair all phones,
-use “Paired phones” on the TV.
+Point your phone camera at the QR code — the box panel opens on your home network: site sign-in (including Filmix 4-digit code and username/password), all settings (including «Catalog Storage», FFmpeg audio decoder, Filmix «Custom mirror» and bookmark sync, bulk «Enable all / Disable all» voice-overs, cache cleanup), **custom background image upload**, search from your phone with TV confirmation, daily kids screen time and history, guided support report wizard, backup and restore, plus one-tap links to support the project (**YooMoney and Lava.top**). All settings and phone search are strictly bound to the active profile on the TV. On first use, the phone pairs with a code shown on the TV (already embedded in the QR): an unpaired phone sees and changes nothing, and passwords and PINs are encrypted in transit to the box. To unpair all phones, use «Paired phones» on the TV.
 **Where:** Settings → Web panel.
 
 <img src="images/en/32-veb-panel.jpg" width="100%" alt="Web panel">
@@ -348,7 +363,7 @@ use “Paired phones” on the TV.
 <details>
 <summary><b>💾 Backup and restore</b></summary>
 
-A copy of history, bookmarks and settings — by hand or automatically, to any folder or a USB drive, with a configurable number of kept backups (from 1 latest to 7 latest and 4 weekly); restoring lets you pick the target profile and «Merge» or «Replace» mode.
+Back up history, bookmarks, settings and background images — manually or automatically, to any folder or a USB drive (with confirmation that the USB copy succeeded), keeping from 1 latest up to 7 latest and 4 weekly copies. An automatic backup is created before every in-app update (if it fails, installation stops). Restoring takes priority over background new-episode checks and supports target profile selection, «Merge» or «Replace» modes, automatic transfer into the current profile when moving boxes or reinstalling, and a clear summary dialog; deleted profiles retain a separate backup. All-files access is properly supported on Android 11–12 TV.
 **Where:** Settings → Backup and restore.
 
 <img src="images/en/33-bekap.jpg" width="100%" alt="Backup">
@@ -361,9 +376,8 @@ A copy of history, bookmarks and settings — by hand or automatically, to any f
 <details>
 <summary><b>🔄 App update</b></summary>
 
-The app downloads the new version from this page and checks the file signature and checksum before installing. The
-license, the GitHub link and TMDB details are here too.
-**Where:** Settings → About → App update.
+The app automatically checks for a new version at startup (can be turned off; manual check is always available), downloads the APK from this page, creates a backup, verifies the digital signature and checksum, and opens the Android installer for confirmation (including reliable upgrades on Android 9). This section also houses **«App cache»** (shows temporary cache size and safely clears poster/catalog caches without touching profiles, bookmarks, history or settings; poster cache capped at up to 10% of free space, 64–512 MB), plus the license, GitHub link and TMDB details.
+**Where:** Settings → About → App update · App cache.
 
 <img src="images/en/35-o-programme.jpg" width="100%" alt="About">
 
@@ -382,29 +396,27 @@ license, the GitHub link and TMDB details are here too.
 
 ## 📥 Installation
 
-1. Pick the file for your device: **64-bit** for most modern boxes, **32-bit** for Mi Box, sticks and older models.
-   Not sure — try 64-bit; if Android says the app is not compatible, take 32-bit.
+1. Pick the file for your installed **Android** architecture (not just the CPU): **64-bit** for most modern boxes, **32-bit** for Mi Box, sticks and older models.
+   Not sure — try 64-bit; if Android says the app is not compatible, take 32-bit. On a normal update, you do not need to uninstall the previous version.
 2. Copy the file to the TV box in any way you like:
    - with the **Downloader** app right on the TV;
    - from your phone with **Send Files to TV**;
    - from a USB drive.
 3. Open the file and allow installing from unknown sources if Android asks.
-4. On first launch, accept the license agreement and create a profile — and enjoy.
+4. On first launch, accept the license agreement and create a profile (or restore from your backup) — no account on any source site is required.
 
 **Why the app asks for permissions:**
 - **Internet and network state** — movies, the catalog, updates; the log notes when the network dropped.
-- **Install apps** — only for its own update (Settings → About); the file is checked before installing.
-- **All files access** (Android 11+; on Android 7–10, storage write) — backups to a folder you choose and to a USB
-  drive, finding your old backups after reinstalling. Without it, backups stay in the app's own storage.
-- **Background work, start on boot, notifications** — the web panel, downloads and new-episode checks keep working while
-  the TV shows something else; Android requires a notification icon for this.
-- **Read system logs** — never granted by itself, only with `adb shell pm grant reshala.tv.app android.permission.READ_LOGS`.
-  Needed only to investigate sound problems: decoder messages go into the debug log. Everything works without it.
+- **Local network** (`ACCESS_LOCAL_NETWORK` on newer Android versions) — connecting with other TV boxes at home and running the web panel.
+- **Microphone** — only for voice search when you press the microphone button; everything else works without it.
+- **Install apps** — only for its own update (Settings → About); the file is verified before installing.
+- **All files access** (Android 11+; storage write on Android 7–10; companion read permission on Android 11–12 TV) — backups to a folder you choose and to a USB drive, finding your old backups after reinstalling. Without it, backups stay in the app's own storage.
+- **Background work, start on boot, notifications** — the web panel, downloads and new-episode checks keep working while the TV shows something else; Android requires a notification icon for this.
+- **Read system logs** — never granted by itself, only with `adb shell pm grant reshala.tv.app android.permission.READ_LOGS`. Needed only to investigate sound problems: decoder messages go into the debug log. Everything works without it.
 
-**Questions and bugs** — in the [app thread on 4PDA](https://4pda.to/forum/index.php?showtopic=1127834).
+**Questions and bugs** — in the [app thread on 4PDA](https://4pda.to/forum/index.php?showtopic=1127834). «Settings → Debug log» includes a guided ZIP report builder (download via QR or save to USB) that automatically attaches playback startup stages and freeze snapshots without personal data.
 
-**Updates:** Settings → About → App update. The app downloads the new version from this page and checks the file
-signature and checksum before installing.
+**Updates:** Settings → About → App update. The app checks for updates at startup (can be disabled), downloads the new version from this page, creates a backup, and verifies the digital signature and checksum before installing.
 
 <p align="right"><a href="#top">⬆️ back to top</a></p>
 
@@ -434,7 +446,7 @@ everyone. Pick a method — a page with one QR code and a link or address will o
 ## ⚠️ Important
 
 The app stores and hosts nothing: it shows what is available on third-party sites and services. Their owners are
-responsible for the content. The full license text is in the app: Settings → About → License agreement.
+responsible for the content. Official builds are published only here on GitHub and in the 4PDA thread. The full license text is in the app: Settings → About → License agreement.
 
 Posters, descriptions and ratings — [TMDB](https://www.themoviedb.org/).
 This product uses the TMDB API but is not endorsed or certified by TMDB.
