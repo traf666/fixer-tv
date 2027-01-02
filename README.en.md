@@ -39,7 +39,7 @@
 </p>
 
 > [!NOTE]
-> Current release — **0.12.294** (Download buttons above). What changed in each version — on the [releases page](https://github.com/traf666/fixer-tv/releases).
+> Current release — **0.12.295** (Download buttons above). What changed in each version — on the [releases page](https://github.com/traf666/fixer-tv/releases).
 
 <a id="why"></a>
 
