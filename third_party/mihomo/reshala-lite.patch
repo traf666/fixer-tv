@@ -1,0 +1,3772 @@
+diff --git a/adapter/outbound/easytier_stub.go b/adapter/outbound/easytier_stub.go
+index 4371cf7..7415c10 100644
+--- a/adapter/outbound/easytier_stub.go
++++ b/adapter/outbound/easytier_stub.go
+@@ -1,4 +1,4 @@
+-//go:build no_easytier
++//go:build ignore
+ 
+ package outbound
+ 
+diff --git a/adapter/outbound/gost_relay.go b/adapter/outbound/gost_relay.go
+index 2eb92c8..1c09638 100644
+--- a/adapter/outbound/gost_relay.go
++++ b/adapter/outbound/gost_relay.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/masque.go b/adapter/outbound/masque.go
+index 64b3a5e..bf4c751 100644
+--- a/adapter/outbound/masque.go
++++ b/adapter/outbound/masque.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/mieru.go b/adapter/outbound/mieru.go
+index 9f4e82d..64f0825 100644
+--- a/adapter/outbound/mieru.go
++++ b/adapter/outbound/mieru.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/mieru_test.go b/adapter/outbound/mieru_test.go
+index f47cf99..19840fa 100644
+--- a/adapter/outbound/mieru_test.go
++++ b/adapter/outbound/mieru_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import "testing"
+diff --git a/adapter/outbound/naive_stub.go b/adapter/outbound/naive_stub.go
+index 8270c96..c3bac44 100644
+--- a/adapter/outbound/naive_stub.go
++++ b/adapter/outbound/naive_stub.go
+@@ -1,4 +1,4 @@
+-//go:build no_naive
++//go:build ignore
+ 
+ package outbound
+ 
+diff --git a/adapter/outbound/openvpn.go b/adapter/outbound/openvpn.go
+index 3c7b1e6..02128f7 100644
+--- a/adapter/outbound/openvpn.go
++++ b/adapter/outbound/openvpn.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/rematch.go b/adapter/outbound/rematch.go
+index 247b6c5..dc513cf 100644
+--- a/adapter/outbound/rematch.go
++++ b/adapter/outbound/rematch.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/shadowquic.go b/adapter/outbound/shadowquic.go
+index 8fefe36..6d45704 100644
+--- a/adapter/outbound/shadowquic.go
++++ b/adapter/outbound/shadowquic.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/shadowsocks.go b/adapter/outbound/shadowsocks.go
+index 9ca0bdc..1af0d1f 100644
+--- a/adapter/outbound/shadowsocks.go
++++ b/adapter/outbound/shadowsocks.go
+@@ -12,7 +12,6 @@ import (
+ 	"github.com/metacubex/mihomo/ntp"
+ 	gost "github.com/metacubex/mihomo/transport/gost"
+ 	"github.com/metacubex/mihomo/transport/jls"
+-	"github.com/metacubex/mihomo/transport/kcptun"
+ 	"github.com/metacubex/mihomo/transport/restls"
+ 	"github.com/metacubex/mihomo/transport/shadowtls"
+ 	obfs "github.com/metacubex/mihomo/transport/simple-obfs"
+@@ -37,7 +36,6 @@ type ShadowSocks struct {
+ 	shadowTLSOption *shadowtls.ShadowTLSOption
+ 	restlsConfig    *restls.Config
+ 	jlsConfig       *jls.ClientConfig
+-	kcptunClient    *kcptun.Client
+ }
+ 
+ type ShadowSocksOption struct {
+@@ -212,9 +210,6 @@ func (ss *ShadowSocks) StreamConnContext(ctx context.Context, c net.Conn, metada
+ }
+ 
+ func (ss *ShadowSocks) dialContext(ctx context.Context) (c net.Conn, err error) {
+-	if ss.kcptunClient != nil {
+-		return ss.kcptunClient.OpenStream(ctx, ss.listenPacketContext)
+-	}
+ 	return ss.dialer.DialContext(ctx, "tcp", ss.addr)
+ }
+ 
+@@ -292,9 +287,6 @@ func (ss *ShadowSocks) SupportUOT() bool {
+ }
+ 
+ func (ss *ShadowSocks) Close() error {
+-	if ss.kcptunClient != nil {
+-		return ss.kcptunClient.Close()
+-	}
+ 	return nil
+ }
+ 
+@@ -314,7 +306,6 @@ func NewShadowSocks(option ShadowSocksOption) (*ShadowSocks, error) {
+ 	var shadowTLSOpt *shadowtls.ShadowTLSOption
+ 	var restlsConfig *restls.Config
+ 	var jlsConfig *jls.ClientConfig
+-	var kcptunClient *kcptun.Client
+ 	obfsMode := ""
+ 
+ 	decoder := structure.NewDecoder(structure.Option{TagName: "obfs", WeaklyTypedInput: true})
+@@ -452,41 +443,8 @@ func NewShadowSocks(option ShadowSocksOption) (*ShadowSocks, error) {
+ 			return nil, fmt.Errorf("ss %s initialize jls-plugin error: %w", addr, err)
+ 		}
+ 		jlsConfig.ClientFingerprint = option.ClientFingerprint
+-	} else if option.Plugin == kcptun.Mode {
+-		obfsMode = kcptun.Mode
+-		kcptunOpt := &kcpTunOption{}
+-		if err := decoder.Decode(option.PluginOpts, kcptunOpt); err != nil {
+-			return nil, fmt.Errorf("ss %s initialize kcptun-plugin error: %w", addr, err)
+-		}
+-
+-		kcptunClient = kcptun.NewClient(kcptun.Config{
+-			Key:          kcptunOpt.Key,
+-			Crypt:        kcptunOpt.Crypt,
+-			Mode:         kcptunOpt.Mode,
+-			Conn:         kcptunOpt.Conn,
+-			AutoExpire:   kcptunOpt.AutoExpire,
+-			ScavengeTTL:  kcptunOpt.ScavengeTTL,
+-			MTU:          kcptunOpt.MTU,
+-			RateLimit:    kcptunOpt.RateLimit,
+-			SndWnd:       kcptunOpt.SndWnd,
+-			RcvWnd:       kcptunOpt.RcvWnd,
+-			DataShard:    kcptunOpt.DataShard,
+-			ParityShard:  kcptunOpt.ParityShard,
+-			DSCP:         kcptunOpt.DSCP,
+-			NoComp:       kcptunOpt.NoComp,
+-			AckNodelay:   kcptunOpt.AckNodelay,
+-			NoDelay:      kcptunOpt.NoDelay,
+-			Interval:     kcptunOpt.Interval,
+-			Resend:       kcptunOpt.Resend,
+-			NoCongestion: kcptunOpt.NoCongestion,
+-			SockBuf:      kcptunOpt.SockBuf,
+-			SmuxVer:      kcptunOpt.SmuxVer,
+-			SmuxBuf:      kcptunOpt.SmuxBuf,
+-			FrameSize:    kcptunOpt.FrameSize,
+-			StreamBuf:    kcptunOpt.StreamBuf,
+-			KeepAlive:    kcptunOpt.KeepAlive,
+-		})
+-		option.UDPOverTCP = true // must open uot
++	} else if option.Plugin == "kcptun" {
++		return nil, fmt.Errorf("ss %s plugin kcptun is disabled in lite build", addr)
+ 	}
+ 	switch option.UDPOverTCPVersion {
+ 	case uot.Version, uot.LegacyVersion:
+@@ -519,7 +477,6 @@ func NewShadowSocks(option ShadowSocksOption) (*ShadowSocks, error) {
+ 		shadowTLSOption: shadowTLSOpt,
+ 		restlsConfig:    restlsConfig,
+ 		jlsConfig:       jlsConfig,
+-		kcptunClient:    kcptunClient,
+ 	}
+ 	outbound.dialer = option.NewDialer(outbound.DialOptions())
+ 	return outbound, nil
+diff --git a/adapter/outbound/snell.go b/adapter/outbound/snell.go
+index 7452d0c..01396b8 100644
+--- a/adapter/outbound/snell.go
++++ b/adapter/outbound/snell.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/ssh.go b/adapter/outbound/ssh.go
+index 325e723..3ccb948 100644
+--- a/adapter/outbound/ssh.go
++++ b/adapter/outbound/ssh.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/sudoku.go b/adapter/outbound/sudoku.go
+index ef4f274..6ede9ff 100644
+--- a/adapter/outbound/sudoku.go
++++ b/adapter/outbound/sudoku.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/trusttunnel.go b/adapter/outbound/trusttunnel.go
+index 81f784d..d5dc033 100644
+--- a/adapter/outbound/trusttunnel.go
++++ b/adapter/outbound/trusttunnel.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/wireguard.go b/adapter/outbound/wireguard.go
+index 54a671e..ef6e3ce 100644
+--- a/adapter/outbound/wireguard.go
++++ b/adapter/outbound/wireguard.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package outbound
+ 
+ import (
+diff --git a/adapter/outbound/zerotier_stub.go b/adapter/outbound/zerotier_stub.go
+index f82a583..2422dc8 100644
+--- a/adapter/outbound/zerotier_stub.go
++++ b/adapter/outbound/zerotier_stub.go
+@@ -1,4 +1,4 @@
+-//go:build no_zerotier
++//go:build ignore
+ 
+ package outbound
+ 
+diff --git a/adapter/parser.go b/adapter/parser.go
+index 406c8d8..338c84a 100644
+--- a/adapter/parser.go
++++ b/adapter/parser.go
+@@ -69,13 +69,6 @@ func ParseProxy(mapping map[string]any, options ...ProxyOption) (C.Proxy, error)
+ 			break
+ 		}
+ 		proxy, err = outbound.NewVless(*vlessOption)
+-	case "snell":
+-		snellOption := &outbound.SnellOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, snellOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewSnell(*snellOption)
+ 	case "trojan":
+ 		trojanOption := &outbound.TrojanOption{BasicOption: basicOption}
+ 		err = decoder.Decode(mapping, trojanOption)
+@@ -97,13 +90,6 @@ func ParseProxy(mapping map[string]any, options ...ProxyOption) (C.Proxy, error)
+ 			break
+ 		}
+ 		proxy, err = outbound.NewHysteria2(*hyOption)
+-	case "wireguard":
+-		wgOption := &outbound.WireGuardOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, wgOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewWireGuard(*wgOption)
+ 	case "tuic":
+ 		tuicOption := &outbound.TuicOption{BasicOption: basicOption}
+ 		err = decoder.Decode(mapping, tuicOption)
+@@ -111,20 +97,6 @@ func ParseProxy(mapping map[string]any, options ...ProxyOption) (C.Proxy, error)
+ 			break
+ 		}
+ 		proxy, err = outbound.NewTuic(*tuicOption)
+-	case "shadowquic":
+-		shadowQuicOption := &outbound.ShadowQuicOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, shadowQuicOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewShadowQuic(*shadowQuicOption)
+-	case "gost-relay":
+-		relayOption := &outbound.GostRelayOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, relayOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewGostRelay(*relayOption)
+ 	case "direct":
+ 		directOption := &outbound.DirectOption{BasicOption: basicOption}
+ 		err = decoder.Decode(mapping, directOption)
+@@ -146,27 +118,6 @@ func ParseProxy(mapping map[string]any, options ...ProxyOption) (C.Proxy, error)
+ 			break
+ 		}
+ 		proxy = outbound.NewRejectWithOption(*rejectOption)
+-	case "rematch":
+-		rematchOption := &outbound.RematchOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, rematchOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewRematch(*rematchOption)
+-	case "ssh":
+-		sshOption := &outbound.SshOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, sshOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewSsh(*sshOption)
+-	case "mieru":
+-		mieruOption := &outbound.MieruOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, mieruOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewMieru(*mieruOption)
+ 	case "anytls":
+ 		anytlsOption := &outbound.AnyTLSOption{BasicOption: basicOption}
+ 		err = decoder.Decode(mapping, anytlsOption)
+@@ -174,62 +125,6 @@ func ParseProxy(mapping map[string]any, options ...ProxyOption) (C.Proxy, error)
+ 			break
+ 		}
+ 		proxy, err = outbound.NewAnyTLS(*anytlsOption)
+-	case "sudoku":
+-		sudokuOption := &outbound.SudokuOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, sudokuOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewSudoku(*sudokuOption)
+-	case "masque":
+-		masqueOption := &outbound.MasqueOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, masqueOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewMasque(*masqueOption)
+-	case "trusttunnel":
+-		trustTunnelOption := &outbound.TrustTunnelOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, trustTunnelOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewTrustTunnel(*trustTunnelOption)
+-	case "naive":
+-		naiveOption := &outbound.NaiveOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, naiveOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewNaive(*naiveOption)
+-	case "openvpn":
+-		openVPNOption := &outbound.OpenVPNOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, openVPNOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewOpenVPN(*openVPNOption)
+-	case "tailscale":
+-		tailscaleOption := &outbound.TailscaleOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, tailscaleOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewTailscale(*tailscaleOption)
+-	case "zerotier":
+-		zeroTierOption := &outbound.ZeroTierOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, zeroTierOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewZeroTier(*zeroTierOption)
+-	case "easytier":
+-		easyTierOption := &outbound.EasyTierOption{BasicOption: basicOption}
+-		err = decoder.Decode(mapping, easyTierOption)
+-		if err != nil {
+-			break
+-		}
+-		proxy, err = outbound.NewEasyTier(*easyTierOption)
+ 	default:
+ 		return nil, fmt.Errorf("unsupport proxy type: %s", proxyType)
+ 	}
+diff --git a/adapter/provider/provider.go b/adapter/provider/provider.go
+index fa7d56b..8e5caad 100644
+--- a/adapter/provider/provider.go
++++ b/adapter/provider/provider.go
+@@ -13,7 +13,6 @@ import (
+ 	"github.com/metacubex/mihomo/common/convert"
+ 	"github.com/metacubex/mihomo/common/utils"
+ 	"github.com/metacubex/mihomo/common/yaml"
+-	"github.com/metacubex/mihomo/component/age"
+ 	"github.com/metacubex/mihomo/component/profile/cachefile"
+ 	"github.com/metacubex/mihomo/component/resource"
+ 	C "github.com/metacubex/mihomo/constant"
+@@ -366,21 +365,9 @@ func NewProxiesParser(pdName string, tunnel C.Tunnel, filter string, excludeFilt
+ 		filterRegs = append(filterRegs, filterReg)
+ 	}
+ 
+-	if ageSecretKey != "" {
+-		if err := age.VeritySecretKeys(ageSecretKey); err != nil {
+-			return nil, fmt.Errorf("invalid age-secret-key: %w", err)
+-		}
+-	}
+-
+ 	return func(buf []byte) ([]C.Proxy, error) {
+ 		schema := &ProxySchema{}
+ 
+-		// decrypt config
+-		buf, err := age.DecryptBytes(buf, ageSecretKey)
+-		if err != nil {
+-			return nil, fmt.Errorf("decrypt config error: %w", err)
+-		}
+-
+ 		if err := yaml.Unmarshal(buf, schema); err != nil {
+ 			proxies, err1 := convert.ConvertsV2Ray(buf)
+ 			if err1 != nil {
+diff --git a/common/convert/converter_test.go b/common/convert/converter_test.go
+index 9058f08..1ec18b1 100644
+--- a/common/convert/converter_test.go
++++ b/common/convert/converter_test.go
+@@ -180,7 +180,7 @@ func TestConvertsV2RayMieru(t *testing.T) {
+ 	assert.Equal(t, expected, proxies)
+ 
+ 	_, err = adapter.ParseProxy(proxies[0])
+-	assert.NoError(t, err)
++	assert.ErrorContains(t, err, "unsupport proxy type: mieru")
+ }
+ 
+ func TestConvertsV2RayMieruMinimal(t *testing.T) {
+@@ -205,7 +205,7 @@ func TestConvertsV2RayMieruMinimal(t *testing.T) {
+ 	assert.Equal(t, expected, proxies)
+ 
+ 	_, err = adapter.ParseProxy(proxies[0])
+-	assert.NoError(t, err)
++	assert.ErrorContains(t, err, "unsupport proxy type: mieru")
+ }
+ 
+ func TestConvertsV2RayMieruFragment(t *testing.T) {
+@@ -218,7 +218,7 @@ func TestConvertsV2RayMieruFragment(t *testing.T) {
+ 	assert.Equal(t, "myproxy:443/TCP", proxies[0]["name"])
+ 
+ 	_, err = adapter.ParseProxy(proxies[0])
+-	assert.NoError(t, err)
++	assert.ErrorContains(t, err, "unsupport proxy type: mieru")
+ }
+ 
+ func TestConvertsV2RayVlessRealityVisionTCPWithoutHeaderType(t *testing.T) {
+diff --git a/component/fakeip/pool_test.go b/component/fakeip/pool_test.go
+index fe478e4..2425c5c 100644
+--- a/component/fakeip/pool_test.go
++++ b/component/fakeip/pool_test.go
+@@ -5,11 +5,9 @@ import (
+ 	"net/netip"
+ 	"os"
+ 	"testing"
+-	"time"
+ 
+ 	"github.com/metacubex/mihomo/component/profile/cachefile"
+ 
+-	"github.com/metacubex/bbolt"
+ 	"github.com/stretchr/testify/assert"
+ )
+ 
+@@ -35,13 +33,9 @@ func createCachefileStore(options Options) (*Pool, string, error) {
+ 	if err != nil {
+ 		return nil, "", err
+ 	}
++	_ = f.Close()
+ 
+-	db, err := bbolt.Open(f.Name(), 0o666, &bbolt.Options{Timeout: time.Second, NoStatistics: true})
+-	if err != nil {
+-		return nil, "", err
+-	}
+-
+-	pool.store = newCachefileStore(&cachefile.CacheFile{DB: db}, options.IPNet)
++	pool.store = newCachefileStore(cachefile.NewMemory(), options.IPNet)
+ 	return pool, f.Name(), nil
+ }
+ 
+diff --git a/component/profile/cachefile/cache.go b/component/profile/cachefile/cache.go
+index 89ce191..b952ec1 100644
+--- a/component/profile/cachefile/cache.go
++++ b/component/profile/cachefile/cache.go
+@@ -1,106 +1,68 @@
+ package cachefile
+ 
+ import (
+-	"os"
++	"net/netip"
+ 	"sync"
+-	"time"
+ 
+ 	"github.com/metacubex/mihomo/component/profile"
+-	C "github.com/metacubex/mihomo/constant"
+-	"github.com/metacubex/mihomo/log"
+-
+-	"github.com/metacubex/bbolt"
+ )
+ 
+-var (
+-	initOnce     sync.Once
+-	fileMode     os.FileMode = 0o666
+-	defaultCache *CacheFile
+-
+-	bucketSelected         = []byte("selected")
+-	bucketFakeip           = []byte("fakeip")
+-	bucketFakeip6          = []byte("fakeip6")
+-	bucketETag             = []byte("etag")
+-	bucketSubscriptionInfo = []byte("subscriptioninfo")
+-	bucketStorage          = []byte("storage")
+-)
++var defaultCache = &CacheFile{
++	selected: map[string]string{},
++	etag:     map[string]EtagWithHash{},
++	subInfo:  map[string]string{},
++	storage:  map[string][]byte{},
++}
+ 
+-// CacheFile store and update the cache file
++// CacheFile provides an in-memory stub without bbolt persistence (lite build).
+ type CacheFile struct {
+-	DB *bbolt.DB
++	mu       sync.RWMutex
++	selected map[string]string
++	etag     map[string]EtagWithHash
++	subInfo  map[string]string
++	storage  map[string][]byte
++	fakeIP   *FakeIpStore
++	fakeIP6  *FakeIpStore
+ }
+ 
+-func (c *CacheFile) SetSelected(group, selected string) {
+-	if !profile.StoreSelected.Load() {
+-		return
+-	} else if c.DB == nil {
+-		return
++func NewMemory() *CacheFile {
++	return &CacheFile{
++		selected: map[string]string{},
++		etag:     map[string]EtagWithHash{},
++		subInfo:  map[string]string{},
++		storage:  map[string][]byte{},
++		fakeIP:   &FakeIpStore{hostToIP: map[string]netip.Addr{}, ipToHost: map[netip.Addr]string{}},
++		fakeIP6:  &FakeIpStore{hostToIP: map[string]netip.Addr{}, ipToHost: map[netip.Addr]string{}},
+ 	}
++}
+ 
+-	err := c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket, err := t.CreateBucketIfNotExists(bucketSelected)
+-		if err != nil {
+-			return err
+-		}
+-		return bucket.Put([]byte(group), []byte(selected))
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] write cache to %s failed: %s", c.DB.Path(), err.Error())
++func (c *CacheFile) SetSelected(group, selected string) {
++	if !profile.StoreSelected.Load() {
+ 		return
+ 	}
++	c.mu.Lock()
++	c.selected[group] = selected
++	c.mu.Unlock()
+ }
+ 
+ func (c *CacheFile) SelectedMap() map[string]string {
+ 	if !profile.StoreSelected.Load() {
+ 		return nil
+-	} else if c.DB == nil {
+-		return nil
+ 	}
+-
+-	mapping := map[string]string{}
+-	c.DB.View(func(t *bbolt.Tx) error {
+-		bucket := t.Bucket(bucketSelected)
+-		if bucket == nil {
+-			return nil
+-		}
+-
+-		c := bucket.Cursor()
+-		for k, v := c.First(); k != nil; k, v = c.Next() {
+-			mapping[string(k)] = string(v)
+-		}
+-		return nil
+-	})
++	c.mu.RLock()
++	defer c.mu.RUnlock()
++	mapping := make(map[string]string, len(c.selected))
++	for k, v := range c.selected {
++		mapping[k] = v
++	}
+ 	return mapping
+ }
+ 
+ func (c *CacheFile) Close() error {
+-	return c.DB.Close()
++	return nil
+ }
+ 
+-func initCache() {
+-	options := bbolt.Options{Timeout: time.Second, NoStatistics: true}
+-	db, err := bbolt.Open(C.Path.Cache(), fileMode, &options)
+-	switch err {
+-	case bbolt.ErrInvalid, bbolt.ErrChecksum, bbolt.ErrVersionMismatch:
+-		if err = os.Remove(C.Path.Cache()); err != nil {
+-			log.Warnln("[CacheFile] remove invalid cache file error: %s", err.Error())
+-			break
+-		}
+-		log.Infoln("[CacheFile] remove invalid cache file and create new one")
+-		db, err = bbolt.Open(C.Path.Cache(), fileMode, &options)
+-	}
+-	if err != nil {
+-		log.Warnln("[CacheFile] can't open cache file: %s", err.Error())
+-	}
+-
+-	defaultCache = &CacheFile{
+-		DB: db,
+-	}
+-}
+-
+-// Cache return singleton of CacheFile
++// Cache returns singleton CacheFile.
+ func Cache() *CacheFile {
+-	initOnce.Do(initCache)
+-
+ 	return defaultCache
+ }
+diff --git a/component/profile/cachefile/etag.go b/component/profile/cachefile/etag.go
+index 028fe50..bf693d6 100644
+--- a/component/profile/cachefile/etag.go
++++ b/component/profile/cachefile/etag.go
+@@ -4,10 +4,6 @@ import (
+ 	"time"
+ 
+ 	"github.com/metacubex/mihomo/common/utils"
+-	"github.com/metacubex/mihomo/log"
+-
+-	"github.com/metacubex/bbolt"
+-	"github.com/vmihailenco/msgpack/v5"
+ )
+ 
+ type EtagWithHash struct {
+@@ -17,42 +13,14 @@ type EtagWithHash struct {
+ }
+ 
+ func (c *CacheFile) SetETagWithHash(url string, etagWithHash EtagWithHash) {
+-	if c.DB == nil {
+-		return
+-	}
+-
+-	data, err := msgpack.Marshal(etagWithHash)
+-	if err != nil {
+-		return // maybe panic is better
+-	}
+-
+-	err = c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket, err := t.CreateBucketIfNotExists(bucketETag)
+-		if err != nil {
+-			return err
+-		}
+-
+-		return bucket.Put([]byte(url), data)
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] write cache to %s failed: %s", c.DB.Path(), err.Error())
+-		return
+-	}
++	c.mu.Lock()
++	c.etag[url] = etagWithHash
++	c.mu.Unlock()
+ }
+-func (c *CacheFile) GetETagWithHash(key string) (etagWithHash EtagWithHash) {
+-	if c.DB == nil {
+-		return
+-	}
+-	c.DB.View(func(t *bbolt.Tx) error {
+-		if bucket := t.Bucket(bucketETag); bucket != nil {
+-			if v := bucket.Get([]byte(key)); v != nil {
+-				if err := msgpack.Unmarshal(v, &etagWithHash); err != nil {
+-					return err
+-				}
+-			}
+-		}
+-		return nil
+-	})
+ 
++func (c *CacheFile) GetETagWithHash(key string) (etagWithHash EtagWithHash) {
++	c.mu.RLock()
++	etagWithHash = c.etag[key]
++	c.mu.RUnlock()
+ 	return
+ }
+diff --git a/component/profile/cachefile/fakeip.go b/component/profile/cachefile/fakeip.go
+index 5278132..adfeb60 100644
+--- a/component/profile/cachefile/fakeip.go
++++ b/component/profile/cachefile/fakeip.go
+@@ -2,119 +2,73 @@ package cachefile
+ 
+ import (
+ 	"net/netip"
+-
+-	"github.com/metacubex/mihomo/log"
+-
+-	"github.com/metacubex/bbolt"
++	"sync"
+ )
+ 
+ type FakeIpStore struct {
+-	*CacheFile
+-	bucketName []byte
++	mu         sync.RWMutex
++	hostToIP   map[string]netip.Addr
++	ipToHost   map[netip.Addr]string
+ }
+ 
++var (
++	defaultFakeIpStore  = &FakeIpStore{hostToIP: map[string]netip.Addr{}, ipToHost: map[netip.Addr]string{}}
++	defaultFakeIpStore6 = &FakeIpStore{hostToIP: map[string]netip.Addr{}, ipToHost: map[netip.Addr]string{}}
++)
++
+ func (c *CacheFile) FakeIpStore() *FakeIpStore {
+-	return &FakeIpStore{c, bucketFakeip}
++	if c != nil && c.fakeIP != nil {
++		return c.fakeIP
++	}
++	return defaultFakeIpStore
+ }
+ 
+ func (c *CacheFile) FakeIpStore6() *FakeIpStore {
+-	return &FakeIpStore{c, bucketFakeip6}
++	if c != nil && c.fakeIP6 != nil {
++		return c.fakeIP6
++	}
++	return defaultFakeIpStore6
+ }
+ 
+ func (c *FakeIpStore) GetByHost(host string) (ip netip.Addr, exist bool) {
+-	if c.DB == nil {
+-		return
+-	}
+-	c.DB.View(func(t *bbolt.Tx) error {
+-		if bucket := t.Bucket(c.bucketName); bucket != nil {
+-			if v := bucket.Get([]byte(host)); v != nil {
+-				ip, exist = netip.AddrFromSlice(v)
+-			}
+-		}
+-		return nil
+-	})
++	c.mu.RLock()
++	ip, exist = c.hostToIP[host]
++	c.mu.RUnlock()
+ 	return
+ }
+ 
+ func (c *FakeIpStore) PutByHost(host string, ip netip.Addr) {
+-	if c.DB == nil {
+-		return
+-	}
+-	err := c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket, err := t.CreateBucketIfNotExists(c.bucketName)
+-		if err != nil {
+-			return err
+-		}
+-		return bucket.Put([]byte(host), ip.AsSlice())
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] write cache to %s failed: %s", c.DB.Path(), err.Error())
+-	}
++	c.mu.Lock()
++	c.hostToIP[host] = ip
++	c.mu.Unlock()
+ }
+ 
+ func (c *FakeIpStore) GetByIP(ip netip.Addr) (host string, exist bool) {
+-	if c.DB == nil {
+-		return
+-	}
+-	c.DB.View(func(t *bbolt.Tx) error {
+-		if bucket := t.Bucket(c.bucketName); bucket != nil {
+-			if v := bucket.Get(ip.AsSlice()); v != nil {
+-				host, exist = string(v), true
+-			}
+-		}
+-		return nil
+-	})
++	c.mu.RLock()
++	host, exist = c.ipToHost[ip]
++	c.mu.RUnlock()
+ 	return
+ }
+ 
+ func (c *FakeIpStore) PutByIP(ip netip.Addr, host string) {
+-	if c.DB == nil {
+-		return
+-	}
+-	err := c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket, err := t.CreateBucketIfNotExists(c.bucketName)
+-		if err != nil {
+-			return err
+-		}
+-		return bucket.Put(ip.AsSlice(), []byte(host))
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] write cache to %s failed: %s", c.DB.Path(), err.Error())
+-	}
++	c.mu.Lock()
++	c.ipToHost[ip] = host
++	c.mu.Unlock()
+ }
+ 
+ func (c *FakeIpStore) DelByIP(ip netip.Addr) {
+-	if c.DB == nil {
+-		return
+-	}
+-
+-	addr := ip.AsSlice()
+-	err := c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket, err := t.CreateBucketIfNotExists(c.bucketName)
+-		if err != nil {
+-			return err
+-		}
+-		host := bucket.Get(addr)
+-		err = bucket.Delete(addr)
+-		if len(host) > 0 {
+-			if err = bucket.Delete(host); err != nil {
+-				return err
+-			}
+-		}
+-		return err
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] write cache to %s failed: %s", c.DB.Path(), err.Error())
++	c.mu.Lock()
++	if host, ok := c.ipToHost[ip]; ok {
++		delete(c.hostToIP, host)
++		delete(c.ipToHost, ip)
+ 	}
++	c.mu.Unlock()
+ }
+ 
+ func (c *FakeIpStore) FlushFakeIP() error {
+-	err := c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket := t.Bucket(c.bucketName)
+-		if bucket == nil {
+-			return nil
+-		}
+-		return t.DeleteBucket(c.bucketName)
+-	})
+-	return err
++	c.mu.Lock()
++	c.hostToIP = map[string]netip.Addr{}
++	c.ipToHost = map[netip.Addr]string{}
++	c.mu.Unlock()
++	return nil
+ }
+diff --git a/component/profile/cachefile/storage.go b/component/profile/cachefile/storage.go
+index 91f0dce..4ff7006 100644
+--- a/component/profile/cachefile/storage.go
++++ b/component/profile/cachefile/storage.go
+@@ -1,165 +1,22 @@
+ package cachefile
+ 
+-import (
+-	"sort"
+-	"time"
+-
+-	"github.com/metacubex/mihomo/log"
+-
+-	"github.com/metacubex/bbolt"
+-	"github.com/vmihailenco/msgpack/v5"
+-)
+-
+-const storageSizeLimit = 1024 * 1024
+-const storageKeySizeLimit = 64
+-const maxStorageEntries = storageSizeLimit / storageKeySizeLimit
+-
+-type StorageData struct {
+-	Data []byte
+-	Time time.Time
+-}
+-
+-func decodeStorageData(v []byte) (StorageData, error) {
+-	var storage StorageData
+-	if err := msgpack.Unmarshal(v, &storage); err != nil {
+-		return StorageData{}, err
+-	}
+-	return storage, nil
+-}
+-
+ func (c *CacheFile) GetStorage(key string) []byte {
+-	if c.DB == nil {
+-		return nil
+-	}
+-	var data []byte
+-	decodeFailed := false
+-	err := c.DB.View(func(t *bbolt.Tx) error {
+-		if bucket := t.Bucket(bucketStorage); bucket != nil {
+-			if v := bucket.Get([]byte(key)); v != nil {
+-				storage, err := decodeStorageData(v)
+-				if err != nil {
+-					decodeFailed = true
+-					return err
+-				}
+-				data = storage.Data
+-			}
+-		}
+-		return nil
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] read cache for key %s failed: %s", key, err.Error())
+-		if decodeFailed {
+-			c.DeleteStorage(key)
+-		}
+-		return nil
++	c.mu.RLock()
++	defer c.mu.RUnlock()
++	if v, ok := c.storage[key]; ok {
++		return append([]byte(nil), v...)
+ 	}
+-	return data
++	return nil
+ }
+ 
+ func (c *CacheFile) SetStorage(key string, data []byte) {
+-	if c.DB == nil {
+-		return
+-	}
+-	if len(key) > storageKeySizeLimit {
+-		log.Warnln("[CacheFile] skip storage for key %s: key exceeds %d bytes", key, storageKeySizeLimit)
+-		return
+-	}
+-	if len(data) > storageSizeLimit {
+-		log.Warnln("[CacheFile] skip storage for key %s: payload exceeds %d bytes", key, storageSizeLimit)
+-		return
+-	}
+-	keyBytes := []byte(key)
+-	payload, err := msgpack.Marshal(StorageData{
+-		Data: data,
+-		Time: time.Now(),
+-	})
+-	if err != nil {
+-		return
+-	}
+-	err = c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket, err := t.CreateBucketIfNotExists(bucketStorage)
+-		if err != nil {
+-			return err
+-		}
+-		type storageEntry struct {
+-			Key  string
+-			Data StorageData
+-		}
+-
+-		entries := make(map[string]StorageData)
+-		usedSize := 0
+-		entryCount := 0
+-		corruptedKeys := make([][]byte, 0)
+-		c := bucket.Cursor()
+-		for k, v := c.First(); k != nil; k, v = c.Next() {
+-			storage, err := decodeStorageData(v)
+-			if err != nil {
+-				log.Warnln("[CacheFile] drop corrupted storage entry %s: %s", string(k), err.Error())
+-				corruptedKeys = append(corruptedKeys, append([]byte(nil), k...))
+-				continue
+-			}
+-			entryKey := string(k)
+-			entries[entryKey] = storage
+-			if entryKey != key {
+-				usedSize += len(storage.Data)
+-				entryCount++
+-			}
+-		}
+-		for _, k := range corruptedKeys {
+-			if err := bucket.Delete(k); err != nil {
+-				return err
+-			}
+-		}
+-
+-		evictionQueue := make([]storageEntry, 0, len(entries))
+-		for entryKey, storage := range entries {
+-			if entryKey == key {
+-				continue
+-			}
+-			evictionQueue = append(evictionQueue, storageEntry{
+-				Key:  entryKey,
+-				Data: storage,
+-			})
+-		}
+-		sort.Slice(evictionQueue, func(i, j int) bool {
+-			left := evictionQueue[i]
+-			right := evictionQueue[j]
+-			if left.Data.Time.Equal(right.Data.Time) {
+-				return left.Key < right.Key
+-			}
+-			return left.Data.Time.Before(right.Data.Time)
+-		})
+-
+-		for _, entry := range evictionQueue {
+-			if usedSize+len(data) <= storageSizeLimit && entryCount < maxStorageEntries {
+-				break
+-			}
+-			if err := bucket.Delete([]byte(entry.Key)); err != nil {
+-				return err
+-			}
+-			log.Infoln("[CacheFile] evict storage entry %s to make room for %s", entry.Key, key)
+-			usedSize -= len(entry.Data.Data)
+-			entryCount--
+-		}
+-		return bucket.Put(keyBytes, payload)
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] write cache to %s failed: %s", c.DB.Path(), err.Error())
+-	}
++	c.mu.Lock()
++	c.storage[key] = append([]byte(nil), data...)
++	c.mu.Unlock()
+ }
+ 
+ func (c *CacheFile) DeleteStorage(key string) {
+-	if c.DB == nil {
+-		return
+-	}
+-	err := c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket := t.Bucket(bucketStorage)
+-		if bucket == nil {
+-			return nil
+-		}
+-		return bucket.Delete([]byte(key))
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] delete cache from %s failed: %s", c.DB.Path(), err.Error())
+-	}
++	c.mu.Lock()
++	delete(c.storage, key)
++	c.mu.Unlock()
+ }
+diff --git a/component/profile/cachefile/subscriptioninfo.go b/component/profile/cachefile/subscriptioninfo.go
+index c68f92e..5248ac4 100644
+--- a/component/profile/cachefile/subscriptioninfo.go
++++ b/component/profile/cachefile/subscriptioninfo.go
+@@ -1,41 +1,14 @@
+ package cachefile
+ 
+-import (
+-	"github.com/metacubex/mihomo/log"
+-
+-	"github.com/metacubex/bbolt"
+-)
+-
+ func (c *CacheFile) SetSubscriptionInfo(name string, userInfo string) {
+-	if c.DB == nil {
+-		return
+-	}
+-
+-	err := c.DB.Batch(func(t *bbolt.Tx) error {
+-		bucket, err := t.CreateBucketIfNotExists(bucketSubscriptionInfo)
+-		if err != nil {
+-			return err
+-		}
+-
+-		return bucket.Put([]byte(name), []byte(userInfo))
+-	})
+-	if err != nil {
+-		log.Warnln("[CacheFile] write cache to %s failed: %s", c.DB.Path(), err.Error())
+-		return
+-	}
++	c.mu.Lock()
++	c.subInfo[name] = userInfo
++	c.mu.Unlock()
+ }
+-func (c *CacheFile) GetSubscriptionInfo(name string) (userInfo string) {
+-	if c.DB == nil {
+-		return
+-	}
+-	c.DB.View(func(t *bbolt.Tx) error {
+-		if bucket := t.Bucket(bucketSubscriptionInfo); bucket != nil {
+-			if v := bucket.Get([]byte(name)); v != nil {
+-				userInfo = string(v)
+-			}
+-		}
+-		return nil
+-	})
+ 
++func (c *CacheFile) GetSubscriptionInfo(name string) (userInfo string) {
++	c.mu.RLock()
++	userInfo = c.subInfo[name]
++	c.mu.RUnlock()
+ 	return
+ }
+diff --git a/config/config.go b/config/config.go
+index a993c15..a4ce6a4 100644
+--- a/config/config.go
++++ b/config/config.go
+@@ -18,26 +18,20 @@ import (
+ 	"github.com/metacubex/mihomo/common/orderedmap"
+ 	"github.com/metacubex/mihomo/common/utils"
+ 	"github.com/metacubex/mihomo/common/yaml"
+-	"github.com/metacubex/mihomo/component/age"
+ 	"github.com/metacubex/mihomo/component/auth"
+ 	"github.com/metacubex/mihomo/component/cidr"
+ 	"github.com/metacubex/mihomo/component/fakeip"
+-	"github.com/metacubex/mihomo/component/geodata"
+ 	"github.com/metacubex/mihomo/component/process"
+ 	"github.com/metacubex/mihomo/component/resolver"
+-	"github.com/metacubex/mihomo/component/sniffer"
+ 	"github.com/metacubex/mihomo/component/trie"
+ 	C "github.com/metacubex/mihomo/constant"
+ 	P "github.com/metacubex/mihomo/constant/provider"
+-	snifferTypes "github.com/metacubex/mihomo/constant/sniffer"
+ 	"github.com/metacubex/mihomo/dns"
+ 	"github.com/metacubex/mihomo/listener"
+ 	LC "github.com/metacubex/mihomo/listener/config"
+ 	"github.com/metacubex/mihomo/log"
+ 	R "github.com/metacubex/mihomo/rules"
+-	RB "github.com/metacubex/mihomo/rules/bundle"
+ 	RC "github.com/metacubex/mihomo/rules/common"
+-	RP "github.com/metacubex/mihomo/rules/provider"
+ 	RW "github.com/metacubex/mihomo/rules/wrapper"
+ 	T "github.com/metacubex/mihomo/tunnel"
+ 
+@@ -210,7 +204,6 @@ type Config struct {
+ 	Providers     map[string]P.ProxyProvider
+ 	RuleProviders map[string]P.RuleProvider
+ 	Tunnels       []LC.Tunnel
+-	Sniffer       *sniffer.Config
+ 	TLS           *TLS
+ }
+ 
+@@ -492,7 +485,7 @@ func DefaultRawConfig() *RawConfig {
+ 		Mode:              T.Rule,
+ 		GeoAutoUpdate:     false,
+ 		GeoUpdateInterval: 24,
+-		GeodataMode:       geodata.GeodataMode(),
++		GeodataMode:       false,
+ 		GeodataLoader:     "memconservative",
+ 		UnifiedDelay:      false,
+ 		Authentication:    []string{},
+@@ -515,7 +508,7 @@ func DefaultRawConfig() *RawConfig {
+ 			FakeIPRange:    "198.18.0.1/16",
+ 			FakeIPTTL:      1,
+ 			FallbackFilter: RawFallbackFilter{
+-				GeoIP:     true,
++				GeoIP:     false,
+ 				GeoIPCode: "CN",
+ 				IPCIDR:    []string{},
+ 				GeoSite:   []string{},
+@@ -611,12 +604,6 @@ func UnmarshalRawConfig(buf []byte) (*RawConfig, error) {
+ 	// config with default value
+ 	rawCfg := DefaultRawConfig()
+ 
+-	// decrypt config
+-	buf, err := age.DecryptBytes(buf)
+-	if err != nil {
+-		return nil, fmt.Errorf("decrypt config error: %w", err)
+-	}
+-
+ 	if err := yaml.Unmarshal(buf, rawCfg); err != nil {
+ 		return nil, err
+ 	}
+@@ -690,8 +677,6 @@ func ParseRawConfig(rawCfg *RawConfig) (*Config, error) {
+ 	}
+ 	config.Listeners = listeners
+ 
+-	log.Infoln("Geodata Loader mode: %s", geodata.LoaderName())
+-	log.Infoln("Geosite Matcher implementation: %s", geodata.SiteMatcherName())
+ 	ruleProviders, err := parseRuleProviders(rawCfg)
+ 	if err != nil {
+ 		return nil, err
+@@ -746,11 +731,6 @@ func ParseRawConfig(rawCfg *RawConfig) (*Config, error) {
+ 		}
+ 	}
+ 
+-	config.Sniffer, err = parseSniffer(rawCfg.Sniffer, ruleProviders)
+-	if err != nil {
+-		return nil, err
+-	}
+-
+ 	elapsedTime := time.Since(startTime) / time.Millisecond                     // duration in ms
+ 	log.Infoln("Initial configuration complete, total time: %dms", elapsedTime) //Segment finished in xxm
+ 
+@@ -1020,16 +1000,9 @@ func parseListeners(cfg *RawConfig) (listeners map[string]C.InboundListener, err
+ }
+ 
+ func parseRuleProviders(cfg *RawConfig) (ruleProviders map[string]P.RuleProvider, err error) {
+-	RP.SetTunnel(T.Tunnel)
+ 	ruleProviders = map[string]P.RuleProvider{}
+-	// parse rule provider
+-	for name, mapping := range cfg.RuleProvider {
+-		rp, err := RP.ParseRuleProvider(name, mapping, R.ParseRule, RB.MakeBundleFile)
+-		if err != nil {
+-			return nil, err
+-		}
+-
+-		ruleProviders[name] = rp
++	if len(cfg.RuleProvider) > 0 {
++		return nil, fmt.Errorf("rule-providers are disabled in lite build")
+ 	}
+ 	return
+ }
+@@ -1388,22 +1361,12 @@ func parseNameServerPolicy(nsPolicy *orderedmap.OrderedMap[string, any], adapter
+ 	}
+ 
+ 	for idx, p := range policy {
+-		domain, nameservers := p.Domain, p.NameServers
++		domain := p.Domain
+ 
+ 		if strings.HasPrefix(domain, "rule-set:") {
+-			domainSetName := domain[9:]
+-			matcher, err := parseDomainRuleSet(domainSetName, adapterName, ruleProviders)
+-			if err != nil {
+-				return nil, err
+-			}
+-			policy[idx] = dns.Policy{Matcher: matcher, NameServers: nameservers}
++			return nil, fmt.Errorf("%s[%d]: rule-set is disabled in lite build", adapterName, idx)
+ 		} else if strings.HasPrefix(domain, "geosite:") {
+-			country := domain[8:]
+-			matcher, err := RC.NewGEOSITE(country, adapterName)
+-			if err != nil {
+-				return nil, err
+-			}
+-			policy[idx] = dns.Policy{Matcher: matcher, NameServers: nameservers}
++			return nil, fmt.Errorf("%s[%d]: geosite is disabled in lite build", adapterName, idx)
+ 		} else {
+ 			if _, err := trie.ValidAndSplitDomain(domain); err != nil {
+ 				return nil, fmt.Errorf("%s[%d]: %w", adapterName, idx, err)
+@@ -1573,11 +1536,7 @@ func parseDNS(rawCfg *RawConfig, ruleProviders map[string]P.RuleProvider) (*DNS,
+ 
+ 	if len(cfg.Fallback) != 0 {
+ 		if cfg.FallbackFilter.GeoIP {
+-			matcher, err := RC.NewGEOIP(cfg.FallbackFilter.GeoIPCode, "dns.fallback-filter.geoip", false, true)
+-			if err != nil {
+-				return nil, fmt.Errorf("load GeoIP dns fallback filter error, %w", err)
+-			}
+-			dnsCfg.FallbackIPFilter = append(dnsCfg.FallbackIPFilter, matcher.DnsFallbackFilter())
++			return nil, fmt.Errorf("dns.fallback-filter.geoip is disabled in lite build")
+ 		}
+ 		if len(cfg.FallbackFilter.IPCIDR) > 0 {
+ 			cidrSet := cidr.NewIpCidrSet()
+@@ -1606,14 +1565,7 @@ func parseDNS(rawCfg *RawConfig, ruleProviders map[string]P.RuleProvider) (*DNS,
+ 			dnsCfg.FallbackDomainFilter = append(dnsCfg.FallbackDomainFilter, matcher)
+ 		}
+ 		if len(cfg.FallbackFilter.GeoSite) > 0 {
+-			log.Warnln("replace fallback-filter.geosite with nameserver-policy, it will be removed in the future")
+-			for idx, geoSite := range cfg.FallbackFilter.GeoSite {
+-				matcher, err := RC.NewGEOSITE(geoSite, "dns.fallback-filter.geosite")
+-				if err != nil {
+-					return nil, fmt.Errorf("DNS FallbackGeosite[%d] format error: %w", idx, err)
+-				}
+-				dnsCfg.FallbackDomainFilter = append(dnsCfg.FallbackDomainFilter, matcher)
+-			}
++			return nil, fmt.Errorf("dns.fallback-filter.geosite is disabled in lite build")
+ 		}
+ 		dnsCfg.FallbackLazyQuery = cfg.FallbackLazyQuery
+ 	}
+@@ -1774,169 +1726,14 @@ func parseTuicServer(rawTuic RawTuicServer, general *General) error {
+ 	return nil
+ }
+ 
+-func parseSniffer(snifferRaw RawSniffer, ruleProviders map[string]P.RuleProvider) (*sniffer.Config, error) {
+-	snifferConfig := &sniffer.Config{
+-		Enable:          snifferRaw.Enable,
+-		ForceDnsMapping: snifferRaw.ForceDnsMapping,
+-		ParsePureIp:     snifferRaw.ParsePureIp,
+-	}
+-	loadSniffer := make(map[snifferTypes.Type]sniffer.SnifferConfig)
+-
+-	if len(snifferRaw.Sniff) != 0 {
+-		for sniffType, sniffConfig := range snifferRaw.Sniff {
+-			find := false
+-			ports, err := utils.NewUnsignedRangesFromList[uint16](sniffConfig.Ports)
+-			if err != nil {
+-				return nil, err
+-			}
+-			overrideDest := snifferRaw.OverrideDest
+-			if sniffConfig.OverrideDest != nil {
+-				overrideDest = *sniffConfig.OverrideDest
+-			}
+-			for _, snifferType := range snifferTypes.List {
+-				if snifferType.String() == strings.ToUpper(sniffType) {
+-					find = true
+-					loadSniffer[snifferType] = sniffer.SnifferConfig{
+-						Ports:        ports,
+-						OverrideDest: overrideDest,
+-					}
+-				}
+-			}
+-
+-			if !find {
+-				return nil, fmt.Errorf("not find the sniffer[%s]", sniffType)
+-			}
+-		}
+-	} else {
+-		if snifferConfig.Enable && len(snifferRaw.Sniffing) != 0 {
+-			// Deprecated: Use Sniff instead
+-			log.Warnln("Deprecated: Use Sniff instead")
+-		}
+-		globalPorts, err := utils.NewUnsignedRangesFromList[uint16](snifferRaw.Ports)
+-		if err != nil {
+-			return nil, err
+-		}
+-
+-		for _, snifferName := range snifferRaw.Sniffing {
+-			find := false
+-			for _, snifferType := range snifferTypes.List {
+-				if snifferType.String() == strings.ToUpper(snifferName) {
+-					find = true
+-					loadSniffer[snifferType] = sniffer.SnifferConfig{
+-						Ports:        globalPorts,
+-						OverrideDest: snifferRaw.OverrideDest,
+-					}
+-				}
+-			}
+-
+-			if !find {
+-				return nil, fmt.Errorf("not find the sniffer[%s]", snifferName)
+-			}
+-		}
+-	}
+-
+-	snifferConfig.Sniffers = loadSniffer
+-
+-	forceDomain, err := parseDomain(snifferRaw.ForceDomain, nil, "sniffer.force-domain", ruleProviders)
+-	if err != nil {
+-		return nil, err
+-	}
+-	snifferConfig.ForceDomain = forceDomain
+-
+-	skipSrcAddress, err := parseIPCIDR(snifferRaw.SkipSrcAddress, nil, "sniffer.skip-src-address", ruleProviders)
+-	if err != nil {
+-		return nil, fmt.Errorf("error in skip-src-address, error:%w", err)
+-	}
+-	snifferConfig.SkipSrcAddress = skipSrcAddress
+-
+-	skipDstAddress, err := parseIPCIDR(snifferRaw.SkipDstAddress, nil, "sniffer.skip-dst-address", ruleProviders)
+-	if err != nil {
+-		return nil, fmt.Errorf("error in skip-dst-address, error:%w", err)
+-	}
+-	snifferConfig.SkipDstAddress = skipDstAddress
+-
+-	skipDomain, err := parseDomain(snifferRaw.SkipDomain, nil, "sniffer.skip-domain", ruleProviders)
+-	if err != nil {
+-		return nil, err
+-	}
+-	snifferConfig.SkipDomain = skipDomain
+-
+-	return snifferConfig, nil
+-}
+-
+-func parseIPCIDR(addresses []string, cidrSet *cidr.IpCidrSet, adapterName string, ruleProviders map[string]P.RuleProvider) (matchers []C.IpMatcher, err error) {
+-	var matcher C.IpMatcher
+-	for _, ipcidr := range addresses {
+-		ipcidrLower := strings.ToLower(ipcidr)
+-		if strings.HasPrefix(ipcidrLower, "geoip:") {
+-			subkeys := strings.Split(ipcidr, ":")
+-			subkeys = subkeys[1:]
+-			subkeys = strings.Split(subkeys[0], ",")
+-			for _, country := range subkeys {
+-				matcher, err = RC.NewGEOIP(country, adapterName, false, false)
+-				if err != nil {
+-					return nil, err
+-				}
+-				matchers = append(matchers, matcher)
+-			}
+-		} else if strings.HasPrefix(ipcidrLower, "rule-set:") {
+-			subkeys := strings.Split(ipcidr, ":")
+-			subkeys = subkeys[1:]
+-			subkeys = strings.Split(subkeys[0], ",")
+-			for _, domainSetName := range subkeys {
+-				matcher, err = parseIPRuleSet(domainSetName, adapterName, ruleProviders)
+-				if err != nil {
+-					return nil, err
+-				}
+-				matchers = append(matchers, matcher)
+-			}
+-		} else {
+-			if cidrSet == nil {
+-				cidrSet = cidr.NewIpCidrSet()
+-			}
+-			err = cidrSet.AddIpCidrForString(ipcidr)
+-			if err != nil {
+-				return nil, err
+-			}
+-		}
+-	}
+-	if !cidrSet.IsEmpty() {
+-		err = cidrSet.Merge()
+-		if err != nil {
+-			return nil, err
+-		}
+-		matcher = cidrSet
+-		matchers = append(matchers, matcher)
+-	}
+-	return
+-}
+-
+ func parseDomain(domains []string, domainSetBuilder *trie.DomainSetBuilder, adapterName string, ruleProviders map[string]P.RuleProvider) (matchers []C.DomainMatcher, err error) {
+ 	var matcher C.DomainMatcher
+ 	for idx, domain := range domains {
+ 		domainLower := strings.ToLower(domain)
+ 		if strings.HasPrefix(domainLower, "geosite:") {
+-			subkeys := strings.Split(domain, ":")
+-			subkeys = subkeys[1:]
+-			subkeys = strings.Split(subkeys[0], ",")
+-			for _, country := range subkeys {
+-				matcher, err = RC.NewGEOSITE(country, adapterName)
+-				if err != nil {
+-					return nil, fmt.Errorf("%s[%d] %q: %w", adapterName, idx, domain, err)
+-				}
+-				matchers = append(matchers, matcher)
+-			}
++			return nil, fmt.Errorf("%s[%d] %q: geosite is disabled in lite build", adapterName, idx, domain)
+ 		} else if strings.HasPrefix(domainLower, "rule-set:") {
+-			subkeys := strings.Split(domain, ":")
+-			subkeys = subkeys[1:]
+-			subkeys = strings.Split(subkeys[0], ",")
+-			for _, domainSetName := range subkeys {
+-				matcher, err = parseDomainRuleSet(domainSetName, adapterName, ruleProviders)
+-				if err != nil {
+-					return nil, fmt.Errorf("%s[%d] %q: %w", adapterName, idx, domain, err)
+-				}
+-				matchers = append(matchers, matcher)
+-			}
++			return nil, fmt.Errorf("%s[%d] %q: rule-set is disabled in lite build", adapterName, idx, domain)
+ 		} else {
+ 			if domainSetBuilder == nil {
+ 				domainSetBuilder = &trie.DomainSetBuilder{}
+@@ -1953,33 +1750,3 @@ func parseDomain(domains []string, domainSetBuilder *trie.DomainSetBuilder, adap
+ 	}
+ 	return
+ }
+-
+-func parseIPRuleSet(domainSetName string, adapterName string, ruleProviders map[string]P.RuleProvider) (C.IpMatcher, error) {
+-	if rp, ok := ruleProviders[domainSetName]; !ok {
+-		return nil, fmt.Errorf("not found rule-set: %s", domainSetName)
+-	} else {
+-		switch rp.Behavior() {
+-		case P.Domain:
+-			return nil, fmt.Errorf("rule provider type error, expect ipcidr,actual %s", rp.Behavior())
+-		case P.Classical:
+-			log.Warnln("%s provider is %s, only matching it contain ip rule", rp.Name(), rp.Behavior())
+-		default:
+-		}
+-	}
+-	return RP.NewRuleSet(domainSetName, adapterName, false, true)
+-}
+-
+-func parseDomainRuleSet(domainSetName string, adapterName string, ruleProviders map[string]P.RuleProvider) (C.DomainMatcher, error) {
+-	if rp, ok := ruleProviders[domainSetName]; !ok {
+-		return nil, fmt.Errorf("not found rule-set: %s", domainSetName)
+-	} else {
+-		switch rp.Behavior() {
+-		case P.IPCIDR:
+-			return nil, fmt.Errorf("rule provider type error, expect domain,actual %s", rp.Behavior())
+-		case P.Classical:
+-			log.Warnln("%s provider is %s, only matching it contain domain rule", rp.Name(), rp.Behavior())
+-		default:
+-		}
+-	}
+-	return RP.NewRuleSet(domainSetName, adapterName, false, true)
+-}
+diff --git a/hub/executor/executor.go b/hub/executor/executor.go
+index 9c32b49..6601f38 100644
+--- a/hub/executor/executor.go
++++ b/hub/executor/executor.go
+@@ -2,8 +2,6 @@ package executor
+ 
+ import (
+ 	"fmt"
+-	"net"
+-	"net/netip"
+ 	"os"
+ 	"runtime"
+ 	"strconv"
+@@ -17,7 +15,6 @@ import (
+ 	"github.com/metacubex/mihomo/component/auth"
+ 	"github.com/metacubex/mihomo/component/ca"
+ 	"github.com/metacubex/mihomo/component/dialer"
+-	"github.com/metacubex/mihomo/component/geodata"
+ 	mihomoHttp "github.com/metacubex/mihomo/component/http"
+ 	"github.com/metacubex/mihomo/component/iface"
+ 	"github.com/metacubex/mihomo/component/keepalive"
+@@ -25,20 +22,15 @@ import (
+ 	"github.com/metacubex/mihomo/component/profile/cachefile"
+ 	"github.com/metacubex/mihomo/component/resolver"
+ 	"github.com/metacubex/mihomo/component/resource"
+-	"github.com/metacubex/mihomo/component/sniffer"
+ 	"github.com/metacubex/mihomo/component/trie"
+-	"github.com/metacubex/mihomo/component/updater"
+ 	"github.com/metacubex/mihomo/config"
+ 	C "github.com/metacubex/mihomo/constant"
+ 	P "github.com/metacubex/mihomo/constant/provider"
+ 	"github.com/metacubex/mihomo/dns"
+ 	"github.com/metacubex/mihomo/listener"
+ 	authStore "github.com/metacubex/mihomo/listener/auth"
+-	LC "github.com/metacubex/mihomo/listener/config"
+ 	"github.com/metacubex/mihomo/listener/inner"
+-	"github.com/metacubex/mihomo/listener/tproxy"
+ 	"github.com/metacubex/mihomo/log"
+-	"github.com/metacubex/mihomo/ntp/ntp"
+ 	"github.com/metacubex/mihomo/tunnel"
+ )
+ 
+@@ -99,25 +91,18 @@ func ApplyConfig(cfg *config.Config, force bool) {
+ 	updateUsers(cfg.Users)
+ 	updateProxies(cfg.Proxies, cfg.Providers)
+ 	updateRules(cfg.Rules, cfg.SubRules, cfg.RuleProviders)
+-	updateSniffer(cfg.Sniffer)
+ 	updateHosts(cfg.Hosts)
+ 	updateGeneral(cfg.General, true)
+ 	updateDNS(cfg.DNS, cfg.General.IPv6)
+-	updateNTP(cfg.NTP) // initialize NTP after DNS because an NTP server may be a hostname.
+ 	updateListeners(cfg.General, cfg.Listeners, force)
+-	updateTun(cfg.General) // tun should not care "force"
+-	updateIPTables(cfg)
+-	updateTunnels(cfg.Tunnels)
+ 
+ 	tunnel.OnInnerLoading()
+ 
+ 	initInnerTcp()
+ 	loadProvider(cfg.Providers)
+ 	updateProfile(cfg)
+-	loadProvider(cfg.RuleProviders)
+ 	runtime.GC()
+ 	tunnel.OnRunning()
+-	updateUpdater(cfg)
+ 
+ 	resolver.ResetConnection()
+ }
+@@ -157,19 +142,8 @@ func GetGeneral() *config.General {
+ 		UnifiedDelay: adapter.UnifiedDelay.Load(),
+ 		LogLevel:     log.Level(),
+ 		IPv6:         !resolver.DisableIPv6,
+-		Interface:    dialer.DefaultInterface.Load(),
+-		RoutingMark:  int(dialer.DefaultRoutingMark.Load()),
+-		GeoXUrl: config.GeoXUrl{
+-			GeoIp:   geodata.GeoIpUrl(),
+-			Mmdb:    geodata.MmdbUrl(),
+-			ASN:     geodata.ASNUrl(),
+-			GeoSite: geodata.GeoSiteUrl(),
+-		},
+-		GeoAutoUpdate:     updater.GeoAutoUpdate(),
+-		GeoUpdateInterval: updater.GeoUpdateInterval(),
+-		GeodataMode:       geodata.GeodataMode(),
+-		GeodataLoader:     geodata.LoaderName(),
+-		GeositeMatcher:    geodata.SiteMatcherName(),
++		Interface:         dialer.DefaultInterface.Load(),
++		RoutingMark:       int(dialer.DefaultRoutingMark.Load()),
+ 		TCPConcurrent:     dialer.GetTcpConcurrent(),
+ 		FindProcessMode:   tunnel.FindProcessMode(),
+ 		Sniffing:          tunnel.IsSniffing(),
+@@ -199,16 +173,7 @@ func updateListeners(general *config.General, listeners map[string]C.InboundList
+ 	listener.SetBindAddress(bindAddress)
+ 	listener.ReCreateHTTP(general.Port, tunnel.Tunnel)
+ 	listener.ReCreateSocks(general.SocksPort, tunnel.Tunnel)
+-	listener.ReCreateRedir(general.RedirPort, tunnel.Tunnel)
+-	listener.ReCreateTProxy(general.TProxyPort, tunnel.Tunnel)
+ 	listener.ReCreateMixed(general.MixedPort, tunnel.Tunnel)
+-	listener.ReCreateShadowSocks(general.ShadowSocksConfig, tunnel.Tunnel)
+-	listener.ReCreateVmess(general.VmessConfig, tunnel.Tunnel)
+-	listener.ReCreateTuic(general.TuicServer, tunnel.Tunnel)
+-}
+-
+-func updateTun(general *config.General) {
+-	listener.ReCreateTun(general.Tun, tunnel.Tunnel)
+ }
+ 
+ func updateExperimental(c *config.Experimental) {
+@@ -221,20 +186,6 @@ func updateExperimental(c *config.Experimental) {
+ 	resolver.SetIP4PEnable(c.IP4PEnable)
+ }
+ 
+-func updateNTP(c *config.NTP) {
+-	if c.Enable {
+-		ntp.ReCreateNTPService(
+-			net.JoinHostPort(c.Server, strconv.Itoa(c.Port)),
+-			time.Duration(c.Interval),
+-			c.DialerProxy,
+-			tunnel.Tunnel,
+-			c.WriteToSystem,
+-		)
+-	} else {
+-		ntp.ReCreateNTPService("", 0, "", nil, false)
+-	}
+-}
+-
+ func updateDNS(c *config.DNS, generalIPv6 bool) {
+ 	if !c.Enable {
+ 		resolver.DefaultResolver = nil
+@@ -353,35 +304,6 @@ func loadProvider[T P.Provider](providers map[string]T) {
+ 	wg.Wait()
+ }
+ 
+-func updateSniffer(snifferConfig *sniffer.Config) {
+-	dispatcher, err := sniffer.NewDispatcher(snifferConfig)
+-	if err != nil {
+-		log.Warnln("initial sniffer failed, err:%v", err)
+-	}
+-
+-	tunnel.UpdateSniffer(dispatcher)
+-
+-	if snifferConfig.Enable {
+-		log.Infoln("Sniffer is loaded and working")
+-	} else {
+-		log.Infoln("Sniffer is closed")
+-	}
+-}
+-
+-func updateTunnels(tunnels []LC.Tunnel) {
+-	listener.PatchTunnel(tunnels, tunnel.Tunnel)
+-}
+-
+-func updateUpdater(cfg *config.Config) {
+-	general := cfg.General
+-	updater.SetGeoAutoUpdate(general.GeoAutoUpdate)
+-	updater.SetGeoUpdateInterval(general.GeoUpdateInterval)
+-
+-	controller := cfg.Controller
+-	updater.DefaultUiUpdater = updater.NewUiUpdater(controller.ExternalUI, controller.ExternalUIURL, controller.ExternalUIName)
+-	updater.DefaultUiUpdater.AutoDownloadUI()
+-}
+-
+ //go:linkname temporaryUpdateGeneral github.com/metacubex/mihomo/config.temporaryUpdateGeneral
+ func temporaryUpdateGeneral(general *config.General) func() {
+ 	oldGeneral := GetGeneral()
+@@ -418,13 +340,6 @@ func updateGeneral(general *config.General, logging bool) {
+ 
+ 	iface.FlushCache()
+ 
+-	geodata.SetGeodataMode(general.GeodataMode)
+-	geodata.SetLoader(general.GeodataLoader)
+-	geodata.SetSiteMatcher(general.GeositeMatcher)
+-	geodata.SetGeoIpUrl(general.GeoXUrl.GeoIp)
+-	geodata.SetGeoSiteUrl(general.GeoXUrl.GeoSite)
+-	geodata.SetMmdbUrl(general.GeoXUrl.Mmdb)
+-	geodata.SetASNUrl(general.GeoXUrl.ASN)
+ 	mihomoHttp.SetUA(general.GlobalUA)
+ 	resource.SetETag(general.ETagSupport)
+ }
+@@ -467,72 +382,8 @@ func patchSelectGroup(proxies map[string]C.Proxy) {
+ 	}
+ }
+ 
+-func updateIPTables(cfg *config.Config) {
+-	tproxy.CleanupTProxyIPTables()
+-
+-	iptables := cfg.IPTables
+-	if runtime.GOOS != "linux" || !iptables.Enable {
+-		return
+-	}
+-
+-	var err error
+-	defer func() {
+-		if err != nil {
+-			log.Errorln("[IPTABLES] setting iptables failed: %s", err.Error())
+-			os.Exit(2)
+-		}
+-	}()
+-
+-	if cfg.General.Tun.Enable {
+-		err = fmt.Errorf("when tun is enabled, iptables cannot be set automatically")
+-		return
+-	}
+-
+-	var (
+-		inboundInterface = "lo"
+-		bypass           = iptables.Bypass
+-		tProxyPort       = cfg.General.TProxyPort
+-		dnsCfg           = cfg.DNS
+-		DnsRedirect      = iptables.DnsRedirect
+-
+-		dnsPort netip.AddrPort
+-	)
+-
+-	if tProxyPort == 0 {
+-		err = fmt.Errorf("tproxy-port must be greater than zero")
+-		return
+-	}
+-
+-	if DnsRedirect {
+-		if !dnsCfg.Enable {
+-			err = fmt.Errorf("DNS server must be enable")
+-			return
+-		}
+-
+-		dnsPort, err = netip.ParseAddrPort(dnsCfg.Listen)
+-		if err != nil {
+-			err = fmt.Errorf("DNS server must be correct")
+-			return
+-		}
+-	}
+-
+-	if iptables.InboundInterface != "" {
+-		inboundInterface = iptables.InboundInterface
+-	}
+-
+-	dialer.DefaultRoutingMark.CompareAndSwap(0, 2158)
+-
+-	err = tproxy.SetTProxyIPTables(inboundInterface, bypass, uint16(tProxyPort), DnsRedirect, dnsPort.Port())
+-	if err != nil {
+-		return
+-	}
+-
+-	log.Infoln("[IPTABLES] Setting iptables completed")
+-}
+-
+ func Shutdown() {
+ 	listener.Cleanup()
+-	tproxy.CleanupTProxyIPTables()
+ 	resolver.StoreFakePoolState()
+ 
+ 	log.Warnln("Mihomo shutting down")
+diff --git a/hub/route/configs.go b/hub/route/configs.go
+index 75c2756..2326fdb 100644
+--- a/hub/route/configs.go
++++ b/hub/route/configs.go
+@@ -8,7 +8,6 @@ import (
+ 	"github.com/metacubex/mihomo/component/dialer"
+ 	"github.com/metacubex/mihomo/component/process"
+ 	"github.com/metacubex/mihomo/component/resolver"
+-	"github.com/metacubex/mihomo/component/updater"
+ 	"github.com/metacubex/mihomo/config"
+ 	C "github.com/metacubex/mihomo/constant"
+ 	"github.com/metacubex/mihomo/hub/executor"
+@@ -27,7 +26,6 @@ func configRouter() http.Handler {
+ 	r.Get("/", getConfigs)
+ 	if !embedMode { // disallow update/patch configs in embed mode
+ 		r.Put("/", updateConfigs)
+-		r.Post("/geo", updateGeoDatabases)
+ 		r.Patch("/", patchConfigs)
+ 	}
+ 	return r
+@@ -452,15 +450,3 @@ func updateConfigs(w http.ResponseWriter, r *http.Request) {
+ 	executor.ApplyConfig(cfg, force)
+ 	render.NoContent(w, r)
+ }
+-
+-func updateGeoDatabases(w http.ResponseWriter, r *http.Request) {
+-	err := updater.UpdateGeoDatabases()
+-	if err != nil {
+-		log.Errorln("[GEO] update GEO databases failed: %v", err)
+-		render.Status(r, http.StatusInternalServerError)
+-		render.JSON(w, r, newError(err.Error()))
+-		return
+-	}
+-
+-	render.NoContent(w, r)
+-}
+diff --git a/hub/route/doh.go b/hub/route/doh.go
+index 3e0c30c..a9db549 100644
+--- a/hub/route/doh.go
++++ b/hub/route/doh.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package route
+ 
+ import (
+diff --git a/hub/route/server.go b/hub/route/server.go
+index 6d37d48..493aa75 100644
+--- a/hub/route/server.go
++++ b/hub/route/server.go
+@@ -6,37 +6,25 @@ import (
+ 	"crypto/subtle"
+ 	"encoding/json"
+ 	"net"
+-	"os"
+-	"path/filepath"
+-	"runtime/debug"
+ 	"strings"
+-	"syscall"
+ 	"time"
+ 
+ 	"github.com/metacubex/mihomo/adapter/inbound"
+ 	"github.com/metacubex/mihomo/common/utils"
+-	"github.com/metacubex/mihomo/component/ca"
+-	"github.com/metacubex/mihomo/component/ech"
+ 	C "github.com/metacubex/mihomo/constant"
+ 	"github.com/metacubex/mihomo/log"
+-	"github.com/metacubex/mihomo/ntp"
+ 	"github.com/metacubex/mihomo/tunnel/statistic"
+ 
+ 	"github.com/metacubex/chi"
+ 	"github.com/metacubex/chi/cors"
+-	"github.com/metacubex/chi/middleware"
+ 	"github.com/metacubex/chi/render"
+ 	"github.com/metacubex/http"
+-	"github.com/metacubex/tls"
+ )
+ 
+ var (
+ 	uiPath = ""
+ 
+ 	httpServer *http.Server
+-	tlsServer  *http.Server
+-	unixServer *http.Server
+-	pipeServer *http.Server
+ 
+ 	embedMode = false
+ )
+@@ -91,31 +79,15 @@ func (c Cors) Apply(r chi.Router) {
+ 
+ func ReCreateServer(cfg *Config) {
+ 	go start(cfg)
+-	go startTLS(cfg)
+-	go startUnix(cfg)
+-	if inbound.SupportNamedPipe {
+-		go startPipe(cfg)
+-	}
+ }
+ 
+ func SetUIPath(path string) {
+ 	uiPath = C.Path.Resolve(path)
+ }
+ 
+-func router(isDebug bool, secret string, dohServer string, cors Cors) *chi.Mux {
++func router(_ bool, secret string, _ string, cors Cors) *chi.Mux {
+ 	r := chi.NewRouter()
+ 	cors.Apply(r)
+-	if isDebug {
+-		r.Mount("/debug", func() http.Handler {
+-			r := chi.NewRouter()
+-			r.Put("/gc", func(w http.ResponseWriter, r *http.Request) {
+-				debug.FreeOSMemory()
+-			})
+-			handler := middleware.Profiler
+-			r.Mount("/", handler())
+-			return r
+-		}())
+-	}
+ 	r.Group(func(r chi.Router) {
+ 		if secret != "" {
+ 			r.Use(authentication(secret))
+@@ -131,31 +103,15 @@ func router(isDebug bool, secret string, dohServer string, cors Cors) *chi.Mux {
+ 		r.Mount("/rules", ruleRouter())
+ 		r.Mount("/connections", connectionRouter())
+ 		r.Mount("/providers/proxies", proxyProviderRouter())
+-		r.Mount("/providers/rules", ruleProviderRouter())
+ 		r.Mount("/cache", cacheRouter())
+ 		r.Mount("/dns", dnsRouter())
+-		r.Mount("/storage", storageRouter())
+ 		if !embedMode { // disallow restart in embed mode
+ 			r.Mount("/restart", restartRouter())
+ 		}
+-		r.Mount("/upgrade", upgradeRouter())
+ 		addExternalRouters(r)
+ 
+ 	})
+ 
+-	if uiPath != "" {
+-		r.Group(func(r chi.Router) {
+-			fs := http.StripPrefix("/ui", http.FileServer(http.Dir(uiPath)))
+-			r.Get("/ui", http.RedirectHandler("/ui/", http.StatusTemporaryRedirect).ServeHTTP)
+-			r.Get("/ui/*", func(w http.ResponseWriter, r *http.Request) {
+-				fs.ServeHTTP(w, r)
+-			})
+-		})
+-	}
+-	if len(dohServer) > 0 && dohServer[0] == '/' {
+-		r.Mount(dohServer, dohRouter())
+-	}
+-
+ 	return r
+ }
+ 
+@@ -187,146 +143,6 @@ func start(cfg *Config) {
+ 	}
+ }
+ 
+-func startTLS(cfg *Config) {
+-	// first stop existing server
+-	if tlsServer != nil {
+-		_ = tlsServer.Close()
+-		tlsServer = nil
+-	}
+-
+-	// handle tlsAddr
+-	if len(cfg.TLSAddr) > 0 {
+-		certLoader, err := ca.NewTLSKeyPairLoader(cfg.Certificate, cfg.PrivateKey)
+-		if err != nil {
+-			log.Errorln("External controller tls listen error: %s", err)
+-			return
+-		}
+-
+-		lc := inbound.NewListenConfig()
+-		lc.SetRouteMark(cfg.RoutingMark)
+-		l, err := lc.Listen(context.Background(), "tcp", cfg.TLSAddr)
+-		if err != nil {
+-			log.Errorln("External controller tls listen error: %s", err)
+-			return
+-		}
+-
+-		log.Infoln("RESTful API tls listening at: %s", l.Addr().String())
+-		tlsConfig := &tls.Config{Time: ntp.Now}
+-		tlsConfig.NextProtos = []string{"h2", "http/1.1"}
+-		tlsConfig.GetCertificate = func(*tls.ClientHelloInfo) (*tls.Certificate, error) {
+-			return certLoader()
+-		}
+-		tlsConfig.ClientAuth = ca.ClientAuthTypeFromString(cfg.ClientAuthType)
+-		if len(cfg.ClientAuthCert) > 0 {
+-			if tlsConfig.ClientAuth == tls.NoClientCert {
+-				tlsConfig.ClientAuth = tls.RequireAndVerifyClientCert
+-			}
+-		}
+-		if tlsConfig.ClientAuth == tls.VerifyClientCertIfGiven || tlsConfig.ClientAuth == tls.RequireAndVerifyClientCert {
+-			pool, err := ca.LoadCertificates(cfg.ClientAuthCert)
+-			if err != nil {
+-				log.Errorln("External controller tls listen error: %s", err)
+-				return
+-			}
+-			tlsConfig.ClientCAs = pool
+-		}
+-
+-		if cfg.EchKey != "" {
+-			err = ech.LoadECHKey(cfg.EchKey, tlsConfig)
+-			if err != nil {
+-				log.Errorln("External controller tls serve error: %s", err)
+-				return
+-			}
+-		}
+-		server := &http.Server{
+-			Handler: router(cfg.IsDebug, cfg.Secret, cfg.DohServer, cfg.Cors),
+-		}
+-		tlsServer = server
+-		if err = server.Serve(tls.NewListener(l, tlsConfig)); err != nil {
+-			log.Errorln("External controller tls serve error: %s", err)
+-		}
+-	}
+-}
+-
+-func startUnix(cfg *Config) {
+-	// first stop existing server
+-	if unixServer != nil {
+-		_ = unixServer.Close()
+-		unixServer = nil
+-	}
+-
+-	// handle addr
+-	if len(cfg.UnixAddr) > 0 {
+-		addr := C.Path.Resolve(cfg.UnixAddr)
+-
+-		dir := filepath.Dir(addr)
+-		if _, err := os.Stat(dir); os.IsNotExist(err) {
+-			if err := os.MkdirAll(dir, 0o755); err != nil {
+-				log.Errorln("External controller unix listen error: %s", err)
+-				return
+-			}
+-		}
+-
+-		// https://devblogs.microsoft.com/commandline/af_unix-comes-to-windows/
+-		//
+-		// Note: As mentioned above in the ‘security’ section, when a socket binds a socket to a valid pathname address,
+-		// a socket file is created within the filesystem. On Linux, the application is expected to unlink
+-		// (see the notes section in the man page for AF_UNIX) before any other socket can be bound to the same address.
+-		// The same applies to Windows unix sockets, except that, DeleteFile (or any other file delete API)
+-		// should be used to delete the socket file prior to calling bind with the same path.
+-		_ = syscall.Unlink(addr)
+-
+-		lc := inbound.NewListenConfig()
+-		lc.SetRouteMark(0) // don't set route mark for unix socket
+-		l, err := lc.Listen(context.Background(), "unix", addr)
+-		if err != nil {
+-			log.Errorln("External controller unix listen error: %s", err)
+-			return
+-		}
+-		_ = os.Chmod(addr, 0o666)
+-		log.Infoln("RESTful API unix listening at: %s", l.Addr().String())
+-
+-		server := &http.Server{
+-			Handler: router(cfg.IsDebug, "", cfg.DohServer, cfg.Cors),
+-		}
+-		unixServer = server
+-		if err = server.Serve(l); err != nil {
+-			log.Errorln("External controller unix serve error: %s", err)
+-		}
+-	}
+-}
+-
+-func startPipe(cfg *Config) {
+-	// first stop existing server
+-	if pipeServer != nil {
+-		_ = pipeServer.Close()
+-		pipeServer = nil
+-	}
+-
+-	// handle addr
+-	if len(cfg.PipeAddr) > 0 {
+-		if !strings.HasPrefix(cfg.PipeAddr, "\\\\.\\pipe\\") { // windows namedpipe must start with "\\.\pipe\"
+-			log.Errorln("External controller pipe listen error: windows namedpipe must start with \"\\\\.\\pipe\\\"")
+-			return
+-		}
+-
+-		l, err := inbound.ListenNamedPipe(cfg.PipeAddr)
+-		if err != nil {
+-			log.Errorln("External controller pipe listen error: %s", err)
+-			return
+-		}
+-		log.Infoln("RESTful API pipe listening at: %s", l.Addr().String())
+-
+-		server := &http.Server{
+-			Handler: router(cfg.IsDebug, "", cfg.DohServer, cfg.Cors),
+-		}
+-		pipeServer = server
+-		if err = server.Serve(l); err != nil {
+-			log.Errorln("External controller pipe serve error: %s", err)
+-		}
+-	}
+-}
+-
+ func safeEqual(a, b string) bool {
+ 	aBuf := utils.ImmutableBytesFromString(a)
+ 	bBuf := utils.ImmutableBytesFromString(b)
+diff --git a/hub/route/storage.go b/hub/route/storage.go
+index 24e809e..2de8393 100644
+--- a/hub/route/storage.go
++++ b/hub/route/storage.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package route
+ 
+ import (
+diff --git a/hub/route/upgrade.go b/hub/route/upgrade.go
+index b359366..f2c54e8 100644
+--- a/hub/route/upgrade.go
++++ b/hub/route/upgrade.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package route
+ 
+ import (
+diff --git a/listener/inbound/anytls.go b/listener/inbound/anytls.go
+index bcb9958..766e259 100644
+--- a/listener/inbound/anytls.go
++++ b/listener/inbound/anytls.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/anytls_test.go b/listener/inbound/anytls_test.go
+index 188f7cc..0553ef6 100644
+--- a/listener/inbound/anytls_test.go
++++ b/listener/inbound/anytls_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/common_test.go b/listener/inbound/common_test.go
+index c7273c5..e501a65 100644
+--- a/listener/inbound/common_test.go
++++ b/listener/inbound/common_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/hysteria2.go b/listener/inbound/hysteria2.go
+index dcf315e..42336ff 100644
+--- a/listener/inbound/hysteria2.go
++++ b/listener/inbound/hysteria2.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/hysteria2_realm.go b/listener/inbound/hysteria2_realm.go
+index 5539b65..fdf58fd 100644
+--- a/listener/inbound/hysteria2_realm.go
++++ b/listener/inbound/hysteria2_realm.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/hysteria2_test.go b/listener/inbound/hysteria2_test.go
+index 6b4f99c..17aa9bd 100644
+--- a/listener/inbound/hysteria2_test.go
++++ b/listener/inbound/hysteria2_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/jls.go b/listener/inbound/jls.go
+index fc0cc48..4f0fbbd 100644
+--- a/listener/inbound/jls.go
++++ b/listener/inbound/jls.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/kcptun.go b/listener/inbound/kcptun.go
+index 36c2929..aec105d 100644
+--- a/listener/inbound/kcptun.go
++++ b/listener/inbound/kcptun.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/mekya.go b/listener/inbound/mekya.go
+index bef1f81..1ae9c62 100644
+--- a/listener/inbound/mekya.go
++++ b/listener/inbound/mekya.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import LC "github.com/metacubex/mihomo/listener/config"
+diff --git a/listener/inbound/mieru.go b/listener/inbound/mieru.go
+index 9f214a3..5c08c86 100644
+--- a/listener/inbound/mieru.go
++++ b/listener/inbound/mieru.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/mieru_test.go b/listener/inbound/mieru_test.go
+index 015a868..913bb09 100644
+--- a/listener/inbound/mieru_test.go
++++ b/listener/inbound/mieru_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/mkcp.go b/listener/inbound/mkcp.go
+index 89c21de..c3beff0 100644
+--- a/listener/inbound/mkcp.go
++++ b/listener/inbound/mkcp.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import LC "github.com/metacubex/mihomo/listener/config"
+diff --git a/listener/inbound/mux.go b/listener/inbound/mux.go
+index c4068e1..e726c08 100644
+--- a/listener/inbound/mux.go
++++ b/listener/inbound/mux.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import "github.com/metacubex/mihomo/listener/sing"
+diff --git a/listener/inbound/mux_test.go b/listener/inbound/mux_test.go
+index 0f8e9d2..4309aa4 100644
+--- a/listener/inbound/mux_test.go
++++ b/listener/inbound/mux_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/naive.go b/listener/inbound/naive.go
+index 7e71c24..c18ef42 100644
+--- a/listener/inbound/naive.go
++++ b/listener/inbound/naive.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/naive_test.go b/listener/inbound/naive_test.go
+index a1ca4fa..d0c7151 100644
+--- a/listener/inbound/naive_test.go
++++ b/listener/inbound/naive_test.go
+@@ -1,4 +1,4 @@
+-//go:build !no_naive
++//go:build ignore
+ 
+ package inbound_test
+ 
+diff --git a/listener/inbound/redir.go b/listener/inbound/redir.go
+index 2981ddf..23d5457 100644
+--- a/listener/inbound/redir.go
++++ b/listener/inbound/redir.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/restls.go b/listener/inbound/restls.go
+index 2ca4d1a..51e2d19 100644
+--- a/listener/inbound/restls.go
++++ b/listener/inbound/restls.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/shadowquic.go b/listener/inbound/shadowquic.go
+index f4ee0a3..60f3ae3 100644
+--- a/listener/inbound/shadowquic.go
++++ b/listener/inbound/shadowquic.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/shadowquic_test.go b/listener/inbound/shadowquic_test.go
+index f2c982b..c30fca9 100644
+--- a/listener/inbound/shadowquic_test.go
++++ b/listener/inbound/shadowquic_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/shadowsocks.go b/listener/inbound/shadowsocks.go
+index 13f06f6..0ee24f6 100644
+--- a/listener/inbound/shadowsocks.go
++++ b/listener/inbound/shadowsocks.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/shadowsocks_test.go b/listener/inbound/shadowsocks_test.go
+index f16dd86..9a4e23e 100644
+--- a/listener/inbound/shadowsocks_test.go
++++ b/listener/inbound/shadowsocks_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/shadowtls.go b/listener/inbound/shadowtls.go
+index d71adbf..3b0534a 100644
+--- a/listener/inbound/shadowtls.go
++++ b/listener/inbound/shadowtls.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/snell.go b/listener/inbound/snell.go
+index 36d3bc0..5f16a23 100644
+--- a/listener/inbound/snell.go
++++ b/listener/inbound/snell.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/snell_test.go b/listener/inbound/snell_test.go
+index 929dab5..7d647c1 100644
+--- a/listener/inbound/snell_test.go
++++ b/listener/inbound/snell_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/sudoku.go b/listener/inbound/sudoku.go
+index cac2df3..396641d 100644
+--- a/listener/inbound/sudoku.go
++++ b/listener/inbound/sudoku.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/sudoku_test.go b/listener/inbound/sudoku_test.go
+index 8f2b723..12e63d7 100644
+--- a/listener/inbound/sudoku_test.go
++++ b/listener/inbound/sudoku_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/sudoku_v2_test.go b/listener/inbound/sudoku_v2_test.go
+index 6971f34..b2c8ac2 100644
+--- a/listener/inbound/sudoku_v2_test.go
++++ b/listener/inbound/sudoku_v2_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/tlsmirror.go b/listener/inbound/tlsmirror.go
+index 9407132..3d08589 100644
+--- a/listener/inbound/tlsmirror.go
++++ b/listener/inbound/tlsmirror.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/tproxy.go b/listener/inbound/tproxy.go
+index 66a50f7..27f7880 100644
+--- a/listener/inbound/tproxy.go
++++ b/listener/inbound/tproxy.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/trojan.go b/listener/inbound/trojan.go
+index 526b7c7..9c5acec 100644
+--- a/listener/inbound/trojan.go
++++ b/listener/inbound/trojan.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/trojan_test.go b/listener/inbound/trojan_test.go
+index 26473d3..190d208 100644
+--- a/listener/inbound/trojan_test.go
++++ b/listener/inbound/trojan_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/trusttunnel.go b/listener/inbound/trusttunnel.go
+index d90ad61..560e09d 100644
+--- a/listener/inbound/trusttunnel.go
++++ b/listener/inbound/trusttunnel.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/trusttunnel_test.go b/listener/inbound/trusttunnel_test.go
+index 947b12e..678cfca 100644
+--- a/listener/inbound/trusttunnel_test.go
++++ b/listener/inbound/trusttunnel_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/tuic.go b/listener/inbound/tuic.go
+index db2363c..fb5e4c4 100644
+--- a/listener/inbound/tuic.go
++++ b/listener/inbound/tuic.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/tuic_test.go b/listener/inbound/tuic_test.go
+index 148e3c9..397a8d7 100644
+--- a/listener/inbound/tuic_test.go
++++ b/listener/inbound/tuic_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/tun.go b/listener/inbound/tun.go
+index a0f411b..1e2a07f 100644
+--- a/listener/inbound/tun.go
++++ b/listener/inbound/tun.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/tunnel.go b/listener/inbound/tunnel.go
+index 1dfff0e..2d60941 100644
+--- a/listener/inbound/tunnel.go
++++ b/listener/inbound/tunnel.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/vless.go b/listener/inbound/vless.go
+index 503caf5..3c7f48f 100644
+--- a/listener/inbound/vless.go
++++ b/listener/inbound/vless.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/vless_test.go b/listener/inbound/vless_test.go
+index d83df33..5254dad 100644
+--- a/listener/inbound/vless_test.go
++++ b/listener/inbound/vless_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/vmess.go b/listener/inbound/vmess.go
+index d9768b8..b62930b 100644
+--- a/listener/inbound/vmess.go
++++ b/listener/inbound/vmess.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound
+ 
+ import (
+diff --git a/listener/inbound/vmess_interop_test.go b/listener/inbound/vmess_interop_test.go
+index b2b2e2b..0ee04de 100644
+--- a/listener/inbound/vmess_interop_test.go
++++ b/listener/inbound/vmess_interop_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/vmess_mekya_interop_test.go b/listener/inbound/vmess_mekya_interop_test.go
+index 62a63b7..a437aae 100644
+--- a/listener/inbound/vmess_mekya_interop_test.go
++++ b/listener/inbound/vmess_mekya_interop_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/vmess_mkcp_interop_test.go b/listener/inbound/vmess_mkcp_interop_test.go
+index b275f36..9f48aca 100644
+--- a/listener/inbound/vmess_mkcp_interop_test.go
++++ b/listener/inbound/vmess_mkcp_interop_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/vmess_test.go b/listener/inbound/vmess_test.go
+index af4a8bd..a3ad538 100644
+--- a/listener/inbound/vmess_test.go
++++ b/listener/inbound/vmess_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/inbound/vmess_tlsmirror_interop_test.go b/listener/inbound/vmess_tlsmirror_interop_test.go
+index fe7d780..1a6e30e 100644
+--- a/listener/inbound/vmess_tlsmirror_interop_test.go
++++ b/listener/inbound/vmess_tlsmirror_interop_test.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package inbound_test
+ 
+ import (
+diff --git a/listener/listener.go b/listener/listener.go
+index 3a0a8aa..cfb4b13 100644
+--- a/listener/listener.go
++++ b/listener/listener.go
+@@ -4,61 +4,31 @@ import (
+ 	"fmt"
+ 	"net"
+ 	"strconv"
+-	"strings"
+ 	"sync"
+ 
+-	"github.com/metacubex/mihomo/adapter/inbound"
+ 	C "github.com/metacubex/mihomo/constant"
+ 	LC "github.com/metacubex/mihomo/listener/config"
+ 	"github.com/metacubex/mihomo/listener/http"
+ 	"github.com/metacubex/mihomo/listener/mixed"
+-	"github.com/metacubex/mihomo/listener/redir"
+-	embedSS "github.com/metacubex/mihomo/listener/shadowsocks"
+-	"github.com/metacubex/mihomo/listener/sing_shadowsocks"
+-	"github.com/metacubex/mihomo/listener/sing_tun"
+-	"github.com/metacubex/mihomo/listener/sing_vmess"
+ 	"github.com/metacubex/mihomo/listener/socks"
+-	"github.com/metacubex/mihomo/listener/tproxy"
+-	"github.com/metacubex/mihomo/listener/tuic"
+-	LT "github.com/metacubex/mihomo/listener/tunnel"
+ 	"github.com/metacubex/mihomo/log"
+-
+-	"github.com/samber/lo"
+ )
+ 
+ var (
+ 	allowLan    = false
+ 	bindAddress = "*"
+ 
+-	socksListener       *socks.Listener
+-	socksUDPListener    *socks.UDPListener
+-	httpListener        *http.Listener
+-	redirListener       *redir.Listener
+-	redirUDPListener    *tproxy.UDPListener
+-	tproxyListener      *tproxy.Listener
+-	tproxyUDPListener   *tproxy.UDPListener
+-	mixedListener       *mixed.Listener
+-	mixedUDPLister      *socks.UDPListener
+-	tunnelTCPListeners  = map[string]*LT.Listener{}
+-	tunnelUDPListeners  = map[string]*LT.PacketConn{}
+-	inboundListeners    = map[string]C.InboundListener{}
+-	tunLister           *sing_tun.Listener
+-	shadowSocksListener C.MultiAddrListener
+-	vmessListener       *sing_vmess.Listener
+-	tuicListener        *tuic.Listener
+-
+-	// lock for recreate function
++	socksListener    *socks.Listener
++	socksUDPListener *socks.UDPListener
++	httpListener     *http.Listener
++	mixedListener    *mixed.Listener
++	mixedUDPLister   *socks.UDPListener
++	inboundListeners = map[string]C.InboundListener{}
++
+ 	socksMux   sync.Mutex
+ 	httpMux    sync.Mutex
+-	redirMux   sync.Mutex
+-	tproxyMux  sync.Mutex
+ 	mixedMux   sync.Mutex
+-	tunnelMux  sync.Mutex
+ 	inboundMux sync.Mutex
+-	tunMux     sync.Mutex
+-	ssMux      sync.Mutex
+-	vmessMux   sync.Mutex
+-	tuicMux    sync.Mutex
+ 
+ 	LastTunConf  LC.Tun
+ 	LastTuicConf LC.TuicServer
+@@ -75,17 +45,11 @@ type Ports struct {
+ }
+ 
+ func GetTunConf() LC.Tun {
+-	if tunLister == nil {
+-		return LastTunConf
+-	}
+-	return tunLister.Config()
++	return LastTunConf
+ }
+ 
+ func GetTuicConf() LC.TuicServer {
+-	if tuicListener == nil {
+-		return LC.TuicServer{Enable: false}
+-	}
+-	return tuicListener.Config()
++	return LC.TuicServer{Enable: false}
+ }
+ 
+ func AllowLan() bool {
+@@ -197,248 +161,13 @@ func ReCreateSocks(port int, tunnel C.Tunnel) {
+ 	log.Infoln("SOCKS proxy listening at: %s", socksListener.Address())
+ }
+ 
+-func ReCreateRedir(port int, tunnel C.Tunnel) {
+-	redirMux.Lock()
+-	defer redirMux.Unlock()
+-
+-	var err error
+-	defer func() {
+-		if err != nil {
+-			log.Errorln("Start Redir server error: %s", err.Error())
+-		}
+-	}()
+-
+-	addr := genAddr(bindAddress, port, allowLan)
+-
+-	if redirListener != nil {
+-		if redirListener.RawAddress() == addr {
+-			return
+-		}
+-		redirListener.Close()
+-		redirListener = nil
+-	}
+-
+-	if redirUDPListener != nil {
+-		if redirUDPListener.RawAddress() == addr {
+-			return
+-		}
+-		redirUDPListener.Close()
+-		redirUDPListener = nil
+-	}
+-
+-	if portIsZero(addr) {
+-		return
+-	}
+-
+-	redirListener, err = redir.New(addr, tunnel)
+-	if err != nil {
+-		return
+-	}
+-
+-	redirUDPListener, err = tproxy.NewUDP(addr, tunnel)
+-	if err != nil {
+-		log.Warnln("Failed to start Redir UDP Listener: %s", err)
+-	}
+-
+-	log.Infoln("Redirect proxy listening at: %s", redirListener.Address())
+-}
+-
+-func ReCreateShadowSocks(shadowSocksConfig string, tunnel C.Tunnel) {
+-	ssMux.Lock()
+-	defer ssMux.Unlock()
+-
+-	var err error
+-	defer func() {
+-		if err != nil {
+-			log.Errorln("Start ShadowSocks server error: %s", err.Error())
+-		}
+-	}()
+-
+-	var ssConfig LC.ShadowsocksServer
+-	if addr, cipher, password, err := embedSS.ParseSSURL(shadowSocksConfig); err == nil {
+-		ssConfig = LC.ShadowsocksServer{
+-			Enable:   len(shadowSocksConfig) > 0,
+-			Listen:   addr,
+-			Password: password,
+-			Cipher:   cipher,
+-			Udp:      true,
+-		}
+-	}
+-
+-	shouldIgnore := false
+-
+-	if shadowSocksListener != nil {
+-		if shadowSocksListener.Config() != ssConfig.String() {
+-			shadowSocksListener.Close()
+-			shadowSocksListener = nil
+-		} else {
+-			shouldIgnore = true
+-		}
+-	}
+-
+-	if shouldIgnore {
+-		return
+-	}
+-
+-	if !ssConfig.Enable {
+-		return
+-	}
+-
+-	listener, err := sing_shadowsocks.New(ssConfig, inbound.NewListenConfig(), tunnel)
+-	if err != nil {
+-		return
+-	}
+-
+-	shadowSocksListener = listener
+-
+-	for _, addr := range shadowSocksListener.AddrList() {
+-		log.Infoln("ShadowSocks proxy listening at: %s", addr.String())
+-	}
+-	return
+-}
+-
+-func ReCreateVmess(vmessConfig string, tunnel C.Tunnel) {
+-	vmessMux.Lock()
+-	defer vmessMux.Unlock()
+-
+-	var err error
+-	defer func() {
+-		if err != nil {
+-			log.Errorln("Start Vmess server error: %s", err.Error())
+-		}
+-	}()
+-
+-	var vsConfig LC.VmessServer
+-	if addr, username, password, err := sing_vmess.ParseVmessURL(vmessConfig); err == nil {
+-		vsConfig = LC.VmessServer{
+-			Enable: len(vmessConfig) > 0,
+-			Listen: addr,
+-			Users:  []LC.VmessUser{{Username: username, UUID: password, AlterID: 1}},
+-		}
+-	}
+-
+-	shouldIgnore := false
+-
+-	if vmessListener != nil {
+-		if vmessListener.Config() != vsConfig.String() {
+-			vmessListener.Close()
+-			vmessListener = nil
+-		} else {
+-			shouldIgnore = true
+-		}
+-	}
+-
+-	if shouldIgnore {
+-		return
+-	}
+-
+-	if !vsConfig.Enable {
+-		return
+-	}
+-
+-	listener, err := sing_vmess.New(vsConfig, inbound.NewListenConfig(), tunnel)
+-	if err != nil {
+-		return
+-	}
+-
+-	vmessListener = listener
+-
+-	for _, addr := range vmessListener.AddrList() {
+-		log.Infoln("Vmess proxy listening at: %s", addr.String())
+-	}
+-	return
+-}
+-
+-func ReCreateTuic(config LC.TuicServer, tunnel C.Tunnel) {
+-	tuicMux.Lock()
+-	defer func() {
+-		LastTuicConf = config
+-		tuicMux.Unlock()
+-	}()
+-	shouldIgnore := false
+-
+-	var err error
+-	defer func() {
+-		if err != nil {
+-			log.Errorln("Start Tuic server error: %s", err.Error())
+-		}
+-	}()
+-
+-	if tuicListener != nil {
+-		if tuicListener.Config().String() != config.String() {
+-			tuicListener.Close()
+-			tuicListener = nil
+-		} else {
+-			shouldIgnore = true
+-		}
+-	}
+-
+-	if shouldIgnore {
+-		return
+-	}
+-
+-	if !config.Enable {
+-		return
+-	}
+-
+-	listener, err := tuic.New(config, inbound.NewListenConfig(), tunnel)
+-	if err != nil {
+-		return
+-	}
+-
+-	tuicListener = listener
+-
+-	for _, addr := range tuicListener.AddrList() {
+-		log.Infoln("Tuic proxy listening at: %s", addr.String())
+-	}
+-	return
+-}
+-
+-func ReCreateTProxy(port int, tunnel C.Tunnel) {
+-	tproxyMux.Lock()
+-	defer tproxyMux.Unlock()
+-
+-	var err error
+-	defer func() {
+-		if err != nil {
+-			log.Errorln("Start TProxy server error: %s", err.Error())
+-		}
+-	}()
+-
+-	addr := genAddr(bindAddress, port, allowLan)
+-
+-	if tproxyListener != nil {
+-		if tproxyListener.RawAddress() == addr {
+-			return
+-		}
+-		tproxyListener.Close()
+-		tproxyListener = nil
+-	}
+-
+-	if tproxyUDPListener != nil {
+-		if tproxyUDPListener.RawAddress() == addr {
+-			return
+-		}
+-		tproxyUDPListener.Close()
+-		tproxyUDPListener = nil
+-	}
+-
+-	if portIsZero(addr) {
+-		return
+-	}
+-
+-	tproxyListener, err = tproxy.New(addr, tunnel)
+-	if err != nil {
+-		return
+-	}
+-
+-	tproxyUDPListener, err = tproxy.NewUDP(addr, tunnel)
+-	if err != nil {
+-		log.Warnln("Failed to start TProxy UDP Listener: %s", err)
+-	}
+-
+-	log.Infoln("TProxy server listening at: %s", tproxyListener.Address())
+-}
++func ReCreateRedir(port int, tunnel C.Tunnel)                 {}
++func ReCreateShadowSocks(shadowSocksConfig string, tunnel C.Tunnel) {}
++func ReCreateVmess(vmessConfig string, tunnel C.Tunnel)       {}
++func ReCreateTuic(config LC.TuicServer, tunnel C.Tunnel)      { LastTuicConf = config }
++func ReCreateTProxy(port int, tunnel C.Tunnel)                {}
++func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel)             { LastTunConf = tunConf }
++func PatchTunnel(tunnels []LC.Tunnel, tunnel C.Tunnel)        {}
+ 
+ func ReCreateMixed(port int, tunnel C.Tunnel) {
+ 	mixedMux.Lock()
+@@ -495,135 +224,6 @@ func ReCreateMixed(port int, tunnel C.Tunnel) {
+ 	log.Infoln("Mixed(http+socks) proxy listening at: %s", mixedListener.Address())
+ }
+ 
+-func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel) {
+-	tunConf.Sort()
+-
+-	tunMux.Lock()
+-	defer func() {
+-		LastTunConf = tunConf
+-		tunMux.Unlock()
+-	}()
+-
+-	var err error
+-	defer func() {
+-		if err != nil {
+-			log.Errorln("Start TUN listening error: %s", err.Error())
+-			tunConf.Enable = false
+-		}
+-	}()
+-
+-	if tunConf.Equal(LastTunConf) {
+-		if tunLister != nil { // some default value in dialer maybe changed when config reload, reset at here
+-			tunLister.OnReload()
+-		}
+-		return
+-	}
+-
+-	closeTunListener()
+-
+-	if !tunConf.Enable {
+-		return
+-	}
+-
+-	lister, err := sing_tun.New(tunConf, tunnel)
+-	if err != nil {
+-		return
+-	}
+-	tunLister = lister
+-
+-	log.Infoln("[TUN] Tun adapter listening at: %s", tunLister.Address())
+-}
+-
+-func PatchTunnel(tunnels []LC.Tunnel, tunnel C.Tunnel) {
+-	tunnelMux.Lock()
+-	defer tunnelMux.Unlock()
+-
+-	type addrProxy struct {
+-		network string
+-		addr    string
+-		target  string
+-		proxy   string
+-	}
+-
+-	tcpOld := lo.Map(
+-		lo.Keys(tunnelTCPListeners),
+-		func(key string, _ int) addrProxy {
+-			parts := strings.Split(key, "/")
+-			return addrProxy{
+-				network: "tcp",
+-				addr:    parts[0],
+-				target:  parts[1],
+-				proxy:   parts[2],
+-			}
+-		},
+-	)
+-	udpOld := lo.Map(
+-		lo.Keys(tunnelUDPListeners),
+-		func(key string, _ int) addrProxy {
+-			parts := strings.Split(key, "/")
+-			return addrProxy{
+-				network: "udp",
+-				addr:    parts[0],
+-				target:  parts[1],
+-				proxy:   parts[2],
+-			}
+-		},
+-	)
+-	oldElm := lo.Union(tcpOld, udpOld)
+-
+-	newElm := lo.FlatMap(
+-		tunnels,
+-		func(tunnel LC.Tunnel, _ int) []addrProxy {
+-			return lo.Map(
+-				tunnel.Network,
+-				func(network string, _ int) addrProxy {
+-					return addrProxy{
+-						network: network,
+-						addr:    tunnel.Address,
+-						target:  tunnel.Target,
+-						proxy:   tunnel.Proxy,
+-					}
+-				},
+-			)
+-		},
+-	)
+-
+-	needClose, needCreate := lo.Difference(oldElm, newElm)
+-
+-	for _, elm := range needClose {
+-		key := fmt.Sprintf("%s/%s/%s", elm.addr, elm.target, elm.proxy)
+-		if elm.network == "tcp" {
+-			tunnelTCPListeners[key].Close()
+-			delete(tunnelTCPListeners, key)
+-		} else {
+-			tunnelUDPListeners[key].Close()
+-			delete(tunnelUDPListeners, key)
+-		}
+-	}
+-
+-	lc := inbound.NewListenConfig()
+-	for _, elm := range needCreate {
+-		key := fmt.Sprintf("%s/%s/%s", elm.addr, elm.target, elm.proxy)
+-		if elm.network == "tcp" {
+-			l, err := LT.New(elm.addr, elm.target, elm.proxy, lc, tunnel)
+-			if err != nil {
+-				log.Errorln("Start tunnel %s error: %s", elm.target, err.Error())
+-				continue
+-			}
+-			tunnelTCPListeners[key] = l
+-			log.Infoln("Tunnel(tcp/%s) proxy %s listening at: %s", elm.target, elm.proxy, tunnelTCPListeners[key].Address())
+-		} else {
+-			l, err := LT.NewUDP(elm.addr, elm.target, elm.proxy, lc, tunnel)
+-			if err != nil {
+-				log.Errorln("Start tunnel %s error: %s", elm.target, err.Error())
+-				continue
+-			}
+-			tunnelUDPListeners[key] = l
+-			log.Infoln("Tunnel(udp/%s) proxy %s listening at: %s", elm.target, elm.proxy, tunnelUDPListeners[key].Address())
+-		}
+-	}
+-}
+-
+ func PatchInboundListeners(newListenerMap map[string]C.InboundListener, tunnel C.Tunnel, dropOld bool) {
+ 	inboundMux.Lock()
+ 	defer inboundMux.Unlock()
+@@ -653,7 +253,6 @@ func PatchInboundListeners(newListenerMap map[string]C.InboundListener, tunnel C
+ 	}
+ }
+ 
+-// GetPorts return the ports of proxy servers
+ func GetPorts() *Ports {
+ 	ports := &Ports{}
+ 
+@@ -669,32 +268,12 @@ func GetPorts() *Ports {
+ 		ports.SocksPort = port
+ 	}
+ 
+-	if redirListener != nil {
+-		_, portStr, _ := net.SplitHostPort(redirListener.Address())
+-		port, _ := strconv.Atoi(portStr)
+-		ports.RedirPort = port
+-	}
+-
+-	if tproxyListener != nil {
+-		_, portStr, _ := net.SplitHostPort(tproxyListener.Address())
+-		port, _ := strconv.Atoi(portStr)
+-		ports.TProxyPort = port
+-	}
+-
+ 	if mixedListener != nil {
+ 		_, portStr, _ := net.SplitHostPort(mixedListener.Address())
+ 		port, _ := strconv.Atoi(portStr)
+ 		ports.MixedPort = port
+ 	}
+ 
+-	if shadowSocksListener != nil {
+-		ports.ShadowSocksConfig = shadowSocksListener.Config()
+-	}
+-
+-	if vmessListener != nil {
+-		ports.VmessConfig = vmessListener.Config()
+-	}
+-
+ 	return ports
+ }
+ 
+@@ -717,13 +296,4 @@ func genAddr(host string, port int, allowLan bool) string {
+ 	return fmt.Sprintf("127.0.0.1:%d", port)
+ }
+ 
+-func closeTunListener() {
+-	if tunLister != nil {
+-		tunLister.Close()
+-		tunLister = nil
+-	}
+-}
+-
+-func Cleanup() {
+-	closeTunListener()
+-}
++func Cleanup() {}
+diff --git a/listener/parse.go b/listener/parse.go
+index 33d31b3..357055d 100644
+--- a/listener/parse.go
++++ b/listener/parse.go
+@@ -34,20 +34,6 @@ func ParseListener(mapping map[string]any) (C.InboundListener, error) {
+ 			return nil, err
+ 		}
+ 		listener, err = IN.NewHTTP(httpOption)
+-	case "tproxy":
+-		tproxyOption := &IN.TProxyOption{UDP: true}
+-		err = decoder.Decode(mapping, tproxyOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewTProxy(tproxyOption)
+-	case "redir":
+-		redirOption := &IN.RedirOption{}
+-		err = decoder.Decode(mapping, redirOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewRedir(redirOption)
+ 	case "mixed":
+ 		mixedOption := &IN.MixedOption{UDP: true}
+ 		err = decoder.Decode(mapping, mixedOption)
+@@ -55,133 +41,6 @@ func ParseListener(mapping map[string]any) (C.InboundListener, error) {
+ 			return nil, err
+ 		}
+ 		listener, err = IN.NewMixed(mixedOption)
+-	case "tunnel":
+-		tunnelOption := &IN.TunnelOption{}
+-		err = decoder.Decode(mapping, tunnelOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewTunnel(tunnelOption)
+-	case "tun":
+-		tunOption := &IN.TunOption{
+-			Stack:     C.TunMips,
+-			DNSHijack: []string{"0.0.0.0:53"}, // default hijack all dns query
+-		}
+-		err = decoder.Decode(mapping, tunOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewTun(tunOption)
+-	case "shadowsocks":
+-		shadowsocksOption := &IN.ShadowSocksOption{UDP: true}
+-		err = decoder.Decode(mapping, shadowsocksOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewShadowSocks(shadowsocksOption)
+-	case "snell":
+-		snellOption := &IN.SnellOption{UDP: true}
+-		err = decoder.Decode(mapping, snellOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewSnell(snellOption)
+-	case "vmess":
+-		vmessOption := &IN.VmessOption{}
+-		err = decoder.Decode(mapping, vmessOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewVmess(vmessOption)
+-	case "vless":
+-		vlessOption := &IN.VlessOption{}
+-		err = decoder.Decode(mapping, vlessOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewVless(vlessOption)
+-	case "trojan":
+-		trojanOption := &IN.TrojanOption{}
+-		err = decoder.Decode(mapping, trojanOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewTrojan(trojanOption)
+-	case "hysteria2":
+-		hysteria2Option := &IN.Hysteria2Option{}
+-		err = decoder.Decode(mapping, hysteria2Option)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewHysteria2(hysteria2Option)
+-	case "hysteria2-realm":
+-		hysteria2RealmOption := IN.DefaultHysteria2RealmServerOption()
+-		err = decoder.Decode(mapping, hysteria2RealmOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewHysteria2RealmServer(hysteria2RealmOption)
+-	case "tuic":
+-		tuicOption := &IN.TuicOption{
+-			MaxIdleTime:           15000,
+-			AuthenticationTimeout: 1000,
+-			ALPN:                  []string{"h3"},
+-			MaxUdpRelayPacketSize: 1500,
+-			CongestionController:  "bbr",
+-		}
+-		err = decoder.Decode(mapping, tuicOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewTuic(tuicOption)
+-	case "shadowquic":
+-		shadowQuicOption := &IN.ShadowQuicOption{
+-			MaxIdleTime:          30000,
+-			ALPN:                 []string{"h3"},
+-			MaxDatagramFrameSize: 1400,
+-			CongestionController: "bbr",
+-			ZeroRTT:              true,
+-		}
+-		err = decoder.Decode(mapping, shadowQuicOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewShadowQuic(shadowQuicOption)
+-	case "anytls":
+-		anytlsOption := &IN.AnyTLSOption{}
+-		err = decoder.Decode(mapping, anytlsOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewAnyTLS(anytlsOption)
+-	case "mieru":
+-		mieruOption := &IN.MieruOption{}
+-		err = decoder.Decode(mapping, mieruOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewMieru(mieruOption)
+-	case "sudoku":
+-		sudokuOption := &IN.SudokuOption{}
+-		err = decoder.Decode(mapping, sudokuOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewSudoku(sudokuOption)
+-	case "trusttunnel":
+-		trusttunnelOption := &IN.TrustTunnelOption{}
+-		err = decoder.Decode(mapping, trusttunnelOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewTrustTunnel(trusttunnelOption)
+-	case "naive":
+-		naiveOption := &IN.NaiveOption{}
+-		err = decoder.Decode(mapping, naiveOption)
+-		if err != nil {
+-			return nil, err
+-		}
+-		listener, err = IN.NewNaive(naiveOption)
+ 	default:
+ 		return nil, fmt.Errorf("unsupport proxy type: %s", proxyType)
+ 	}
+diff --git a/main.go b/main.go
+index a6385e9..7a48ce8 100644
+--- a/main.go
++++ b/main.go
+@@ -16,19 +16,13 @@ import (
+ 	"syscall"
+ 
+ 	"github.com/metacubex/mihomo/common/cmd"
+-	"github.com/metacubex/mihomo/component/age"
+-	"github.com/metacubex/mihomo/component/generator"
+-	"github.com/metacubex/mihomo/component/geodata"
+-	"github.com/metacubex/mihomo/component/updater"
+ 	"github.com/metacubex/mihomo/config"
+ 	C "github.com/metacubex/mihomo/constant"
+ 	"github.com/metacubex/mihomo/constant/features"
+ 	"github.com/metacubex/mihomo/hub"
+ 	"github.com/metacubex/mihomo/hub/executor"
+ 	"github.com/metacubex/mihomo/log"
+-	"github.com/metacubex/mihomo/rules/provider"
+ 
+-	yq "github.com/metacubex/yq/cmd"
+ 	"go.uber.org/automaxprocs/maxprocs"
+ )
+ 
+@@ -99,30 +93,6 @@ func main() {
+ 
+ 	_, _ = maxprocs.Set(maxprocs.Logger(func(string, ...any) {}))
+ 
+-	if len(os.Args) > 1 && os.Args[1] == "convert-ruleset" {
+-		provider.ConvertMain(os.Args[2:])
+-		return
+-	}
+-
+-	if len(os.Args) > 1 && os.Args[1] == "generate" {
+-		generator.Main(os.Args[2:])
+-		return
+-	}
+-
+-	if len(os.Args) > 1 && os.Args[1] == "age" {
+-		age.Main(os.Args[2:])
+-		return
+-	}
+-
+-	if len(os.Args) > 1 && os.Args[1] == "yq" {
+-		command := yq.New()
+-		command.SetArgs(os.Args[2:])
+-		if err := command.Execute(); err != nil {
+-			os.Exit(1)
+-		}
+-		return
+-	}
+-
+ 	if version {
+ 		fmt.Printf("Mihomo Meta %s %s %s with %s %s\n",
+ 			C.Version, runtime.GOOS, runtime.GOARCH, runtime.Version(), C.BuildTime)
+@@ -141,17 +111,6 @@ func main() {
+ 		C.SetHomeDir(homeDir)
+ 	}
+ 
+-	if geodataMode {
+-		geodata.SetGeodataMode(true)
+-	}
+-
+-	if ageSecretKey != "" {
+-		if err := age.VeritySecretKeys(ageSecretKey); err != nil {
+-			log.Errorln("Parse age-secret-key error: %s", err.Error())
+-		}
+-		age.SetGlobalSecretKeys(ageSecretKey)
+-	}
+-
+ 	if configString != "" {
+ 		var err error
+ 		configBytes, err = base64.StdEncoding.DecodeString(configString)
+@@ -227,10 +186,6 @@ func main() {
+ 		log.Fatalln("Parse config error: %s", err.Error())
+ 	}
+ 
+-	if updater.GeoAutoUpdate() {
+-		updater.RegisterGeoUpdater()
+-	}
+-
+ 	if postDown != "" {
+ 		defer func() {
+ 			if _, err := cmd.ExecShell(postDown); err != nil {
+diff --git a/rules/common/geoip.go b/rules/common/geoip.go
+index 4eacfd7..fc300ac 100644
+--- a/rules/common/geoip.go
++++ b/rules/common/geoip.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package common
+ 
+ import (
+diff --git a/rules/common/geosite.go b/rules/common/geosite.go
+index 9e7a11b..d5093af 100644
+--- a/rules/common/geosite.go
++++ b/rules/common/geosite.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package common
+ 
+ import (
+diff --git a/rules/common/ipasn.go b/rules/common/ipasn.go
+index 651cb7c..dfc7cad 100644
+--- a/rules/common/ipasn.go
++++ b/rules/common/ipasn.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package common
+ 
+ import (
+diff --git a/rules/common/process.go b/rules/common/process.go
+index 77c7b0e..5eede1a 100644
+--- a/rules/common/process.go
++++ b/rules/common/process.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package common
+ 
+ import (
+diff --git a/rules/common/rematch_name.go b/rules/common/rematch_name.go
+index 08f821c..2ee8e06 100644
+--- a/rules/common/rematch_name.go
++++ b/rules/common/rematch_name.go
+@@ -1,3 +1,5 @@
++//go:build ignore
++
+ package common
+ 
+ import (
+diff --git a/rules/parser.go b/rules/parser.go
+index 474d01e..a07e90d 100644
+--- a/rules/parser.go
++++ b/rules/parser.go
+@@ -6,7 +6,6 @@ import (
+ 	C "github.com/metacubex/mihomo/constant"
+ 	RC "github.com/metacubex/mihomo/rules/common"
+ 	"github.com/metacubex/mihomo/rules/logic"
+-	RP "github.com/metacubex/mihomo/rules/provider"
+ )
+ 
+ func ParseRule(tp, payload, target string, params []string, subRules map[string][]C.Rule) (parsed C.Rule, parseErr error) {
+@@ -25,18 +24,6 @@ func ParseRule(tp, payload, target string, params []string, subRules map[string]
+ 		parsed, parseErr = RC.NewDomainRegex(payload, target)
+ 	case "DOMAIN-WILDCARD":
+ 		parsed, parseErr = RC.NewDomainWildcard(payload, target)
+-	case "GEOSITE":
+-		parsed, parseErr = RC.NewGEOSITE(payload, target)
+-	case "GEOIP":
+-		isSrc, noResolve := RC.ParseParams(params)
+-		parsed, parseErr = RC.NewGEOIP(payload, target, isSrc, noResolve)
+-	case "SRC-GEOIP":
+-		parsed, parseErr = RC.NewGEOIP(payload, target, true, true)
+-	case "IP-ASN":
+-		isSrc, noResolve := RC.ParseParams(params)
+-		parsed, parseErr = RC.NewIPASN(payload, target, isSrc, noResolve)
+-	case "SRC-IP-ASN":
+-		parsed, parseErr = RC.NewIPASN(payload, target, true, true)
+ 	case "IP-CIDR", "IP-CIDR6":
+ 		isSrc, noResolve := RC.ParseParams(params)
+ 		parsed, parseErr = RC.NewIPCIDR(payload, target, RC.WithIPCIDRSourceIP(isSrc), RC.WithIPCIDRNoResolve(noResolve))
+@@ -55,18 +42,6 @@ func ParseRule(tp, payload, target string, params []string, subRules map[string]
+ 		parsed, parseErr = RC.NewPort(payload, target, C.InPort)
+ 	case "DSCP":
+ 		parsed, parseErr = RC.NewDSCP(payload, target)
+-	case "PROCESS-NAME":
+-		parsed, parseErr = RC.NewProcess(payload, target, C.ProcessName)
+-	case "PROCESS-PATH":
+-		parsed, parseErr = RC.NewProcess(payload, target, C.ProcessPath)
+-	case "PROCESS-NAME-REGEX":
+-		parsed, parseErr = RC.NewProcess(payload, target, C.ProcessNameRegex)
+-	case "PROCESS-PATH-REGEX":
+-		parsed, parseErr = RC.NewProcess(payload, target, C.ProcessPathRegex)
+-	case "PROCESS-NAME-WILDCARD":
+-		parsed, parseErr = RC.NewProcess(payload, target, C.ProcessNameWildcard)
+-	case "PROCESS-PATH-WILDCARD":
+-		parsed, parseErr = RC.NewProcess(payload, target, C.ProcessPathWildcard)
+ 	case "NETWORK":
+ 		parsed, parseErr = RC.NewNetworkType(payload, target)
+ 	case "UID":
+@@ -77,8 +52,6 @@ func ParseRule(tp, payload, target string, params []string, subRules map[string]
+ 		parsed, parseErr = RC.NewInUser(payload, target)
+ 	case "IN-NAME":
+ 		parsed, parseErr = RC.NewInName(payload, target)
+-	case "REMATCH-NAME":
+-		parsed, parseErr = RC.NewRematchName(payload, target)
+ 	case "SUB-RULE":
+ 		parsed, parseErr = logic.NewSubRule(payload, target, subRules, ParseRule)
+ 	case "AND":
+@@ -87,9 +60,6 @@ func ParseRule(tp, payload, target string, params []string, subRules map[string]
+ 		parsed, parseErr = logic.NewOR(payload, target, ParseRule)
+ 	case "NOT":
+ 		parsed, parseErr = logic.NewNOT(payload, target, ParseRule)
+-	case "RULE-SET":
+-		isSrc, noResolve := RC.ParseParams(params)
+-		parsed, parseErr = RP.NewRuleSet(payload, target, isSrc, noResolve)
+ 	case "MATCH":
+ 		parsed = RC.NewMatch(target)
+ 		parseErr = nil
+diff --git a/transport/vless/addons_test.go b/transport/vless/addons_test.go
+index 60a27a0..1221e5a 100644
+--- a/transport/vless/addons_test.go
++++ b/transport/vless/addons_test.go
+@@ -4,8 +4,6 @@ import (
+ 	"bytes"
+ 	"strconv"
+ 	"testing"
+-
+-	"google.golang.org/protobuf/proto"
+ )
+ 
+ func TestAddons(t *testing.T) {
+@@ -21,75 +19,18 @@ func TestAddons(t *testing.T) {
+ 
+ 	for i, test := range tests {
+ 		t.Run(strconv.Itoa(i), func(t *testing.T) {
+-			t.Run("proto->handwritten", func(t *testing.T) {
+-				addons := new(Addons)
+-				addons.Flow = test.flow
+-				addons.Seed = test.seed
+-
+-				addonsBytes, err := proto.Marshal(addons)
+-				if err != nil {
+-					t.Errorf("error marshalling addons: %v", err)
+-					return
+-				}
+-				addons, err = ReadAddons(addonsBytes)
+-				if err != nil {
+-					t.Errorf("error reading addons: %v", err)
+-					return
+-				}
+-
+-				if addons.Flow != test.flow {
+-					t.Errorf("got %v; want %v", addons.Flow, test.flow)
+-					return
+-				}
+-				if !bytes.Equal(addons.Seed, test.seed) {
+-					t.Errorf("got %v; want %v", addons.Seed, test.seed)
+-					return
+-				}
+-			})
+-
+-			t.Run("handwritten->proto", func(t *testing.T) {
+-				addons := new(Addons)
+-				addons.Flow = test.flow
+-				addons.Seed = test.seed
+-
+-				addonsBytes := WriteAddons(addons)
+-				err := proto.Unmarshal(addonsBytes, addons)
+-				if err != nil {
+-					t.Errorf("error reading addons: %v", err)
+-					return
+-				}
+-
+-				if addons.Flow != test.flow {
+-					t.Errorf("got %v; want %v", addons.Flow, test.flow)
+-					return
+-				}
+-				if !bytes.Equal(addons.Seed, test.seed) {
+-					t.Errorf("got %v; want %v", addons.Seed, test.seed)
+-					return
+-				}
+-			})
+-
+-			t.Run("handwritten->handwritten", func(t *testing.T) {
+-				addons := new(Addons)
+-				addons.Flow = test.flow
+-				addons.Seed = test.seed
+-
+-				addonsBytes := WriteAddons(addons)
+-				addons, err := ReadAddons(addonsBytes)
+-				if err != nil {
+-					t.Errorf("error reading addons: %v", err)
+-					return
+-				}
+-
+-				if addons.Flow != test.flow {
+-					t.Errorf("got %v; want %v", addons.Flow, test.flow)
+-					return
+-				}
+-				if !bytes.Equal(addons.Seed, test.seed) {
+-					t.Errorf("got %v; want %v", addons.Seed, test.seed)
+-					return
+-				}
+-			})
++			addons := &Addons{Flow: test.flow, Seed: test.seed}
++			encoded := WriteAddons(addons)
++			decoded, err := ReadAddons(encoded)
++			if err != nil {
++				t.Fatalf("ReadAddons failed: %v", err)
++			}
++			if decoded.Flow != test.flow {
++				t.Fatalf("got flow %q; want %q", decoded.Flow, test.flow)
++			}
++			if !bytes.Equal(decoded.Seed, test.seed) {
++				t.Fatalf("got seed %v; want %v", decoded.Seed, test.seed)
++			}
+ 		})
+ 	}
+ }
+diff --git a/transport/vless/config.pb.go b/transport/vless/config.pb.go
+index 14fcc5f..a60da7a 100644
+--- a/transport/vless/config.pb.go
++++ b/transport/vless/config.pb.go
+@@ -1,64 +1,8 @@
+-// Code generated by protoc-gen-go. DO NOT EDIT.
+-// versions:
+-// 	protoc-gen-go v1.28.0
+-// 	protoc        v3.19.1
+-// source: transport/vless/config.proto
+-
+ package vless
+ 
+-import (
+-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+-	reflect "reflect"
+-	sync "sync"
+-)
+-
+-const (
+-	// Verify that this generated code is sufficiently up-to-date.
+-	_ = protoimpl.EnforceVersion(20 - protoimpl.MinVersion)
+-	// Verify that runtime/protoimpl is sufficiently up-to-date.
+-	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
+-)
+-
+ type Addons struct {
+-	state         protoimpl.MessageState
+-	sizeCache     protoimpl.SizeCache
+-	unknownFields protoimpl.UnknownFields
+-
+-	Flow string `protobuf:"bytes,1,opt,name=Flow,proto3" json:"Flow,omitempty"`
+-	Seed []byte `protobuf:"bytes,2,opt,name=Seed,proto3" json:"Seed,omitempty"`
+-}
+-
+-func (x *Addons) Reset() {
+-	*x = Addons{}
+-	if protoimpl.UnsafeEnabled {
+-		mi := &file_transport_vless_config_proto_msgTypes[0]
+-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+-		ms.StoreMessageInfo(mi)
+-	}
+-}
+-
+-func (x *Addons) String() string {
+-	return protoimpl.X.MessageStringOf(x)
+-}
+-
+-func (*Addons) ProtoMessage() {}
+-
+-func (x *Addons) ProtoReflect() protoreflect.Message {
+-	mi := &file_transport_vless_config_proto_msgTypes[0]
+-	if protoimpl.UnsafeEnabled && x != nil {
+-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+-		if ms.LoadMessageInfo() == nil {
+-			ms.StoreMessageInfo(mi)
+-		}
+-		return ms
+-	}
+-	return mi.MessageOf(x)
+-}
+-
+-// Deprecated: Use Addons.ProtoReflect.Descriptor instead.
+-func (*Addons) Descriptor() ([]byte, []int) {
+-	return file_transport_vless_config_proto_rawDescGZIP(), []int{0}
++	Flow string
++	Seed []byte
+ }
+ 
+ func (x *Addons) GetFlow() string {
+@@ -74,85 +18,3 @@ func (x *Addons) GetSeed() []byte {
+ 	}
+ 	return nil
+ }
+-
+-var File_transport_vless_config_proto protoreflect.FileDescriptor
+-
+-var file_transport_vless_config_proto_rawDesc = []byte{
+-	0x0a, 0x1c, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x2f, 0x76, 0x6c, 0x65, 0x73,
+-	0x73, 0x2f, 0x63, 0x6f, 0x6e, 0x66, 0x69, 0x67, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x12, 0x15,
+-	0x63, 0x6c, 0x61, 0x73, 0x68, 0x2e, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x2e,
+-	0x76, 0x6c, 0x65, 0x73, 0x73, 0x22, 0x30, 0x0a, 0x06, 0x41, 0x64, 0x64, 0x6f, 0x6e, 0x73, 0x12,
+-	0x12, 0x0a, 0x04, 0x46, 0x6c, 0x6f, 0x77, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x04, 0x46,
+-	0x6c, 0x6f, 0x77, 0x12, 0x12, 0x0a, 0x04, 0x53, 0x65, 0x65, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28,
+-	0x0c, 0x52, 0x04, 0x53, 0x65, 0x65, 0x64, 0x42, 0x61, 0x0a, 0x19, 0x63, 0x6f, 0x6d, 0x2e, 0x63,
+-	0x6c, 0x61, 0x73, 0x68, 0x2e, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x2e, 0x76,
+-	0x6c, 0x65, 0x73, 0x73, 0x50, 0x01, 0x5a, 0x2a, 0x67, 0x69, 0x74, 0x68, 0x75, 0x62, 0x2e, 0x63,
+-	0x6f, 0x6d, 0x2f, 0x44, 0x72, 0x65, 0x61, 0x6d, 0x61, 0x63, 0x72, 0x6f, 0x2f, 0x63, 0x6c, 0x61,
+-	0x73, 0x68, 0x2f, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x2f, 0x76, 0x6c, 0x65,
+-	0x73, 0x73, 0xaa, 0x02, 0x15, 0x43, 0x6c, 0x61, 0x73, 0x68, 0x2e, 0x54, 0x72, 0x61, 0x6e, 0x73,
+-	0x70, 0x6f, 0x72, 0x74, 0x2e, 0x56, 0x6c, 0x65, 0x73, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74,
+-	0x6f, 0x33,
+-}
+-
+-var (
+-	file_transport_vless_config_proto_rawDescOnce sync.Once
+-	file_transport_vless_config_proto_rawDescData = file_transport_vless_config_proto_rawDesc
+-)
+-
+-func file_transport_vless_config_proto_rawDescGZIP() []byte {
+-	file_transport_vless_config_proto_rawDescOnce.Do(func() {
+-		file_transport_vless_config_proto_rawDescData = protoimpl.X.CompressGZIP(file_transport_vless_config_proto_rawDescData)
+-	})
+-	return file_transport_vless_config_proto_rawDescData
+-}
+-
+-var file_transport_vless_config_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+-var file_transport_vless_config_proto_goTypes = []interface{}{
+-	(*Addons)(nil), // 0: mihomo.transport.vless.Addons
+-}
+-var file_transport_vless_config_proto_depIdxs = []int32{
+-	0, // [0:0] is the sub-list for method output_type
+-	0, // [0:0] is the sub-list for method input_type
+-	0, // [0:0] is the sub-list for extension type_name
+-	0, // [0:0] is the sub-list for extension extendee
+-	0, // [0:0] is the sub-list for field type_name
+-}
+-
+-func init() { file_transport_vless_config_proto_init() }
+-func file_transport_vless_config_proto_init() {
+-	if File_transport_vless_config_proto != nil {
+-		return
+-	}
+-	if !protoimpl.UnsafeEnabled {
+-		file_transport_vless_config_proto_msgTypes[0].Exporter = func(v interface{}, i int) interface{} {
+-			switch v := v.(*Addons); i {
+-			case 0:
+-				return &v.state
+-			case 1:
+-				return &v.sizeCache
+-			case 2:
+-				return &v.unknownFields
+-			default:
+-				return nil
+-			}
+-		}
+-	}
+-	type x struct{}
+-	out := protoimpl.TypeBuilder{
+-		File: protoimpl.DescBuilder{
+-			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
+-			RawDescriptor: file_transport_vless_config_proto_rawDesc,
+-			NumEnums:      0,
+-			NumMessages:   1,
+-			NumExtensions: 0,
+-			NumServices:   0,
+-		},
+-		GoTypes:           file_transport_vless_config_proto_goTypes,
+-		DependencyIndexes: file_transport_vless_config_proto_depIdxs,
+-		MessageInfos:      file_transport_vless_config_proto_msgTypes,
+-	}.Build()
+-	File_transport_vless_config_proto = out.File
+-	file_transport_vless_config_proto_rawDesc = nil
+-	file_transport_vless_config_proto_goTypes = nil
+-	file_transport_vless_config_proto_depIdxs = nil
+-}
+diff --git a/transport/vless/conn.go b/transport/vless/conn.go
+index f43d77e..ad7f5de 100644
+--- a/transport/vless/conn.go
++++ b/transport/vless/conn.go
+@@ -11,7 +11,6 @@ import (
+ 	"github.com/metacubex/mihomo/transport/vless/vision"
+ 
+ 	"github.com/gofrs/uuid/v5"
+-	"google.golang.org/protobuf/proto"
+ )
+ 
+ type Conn struct {
+@@ -70,10 +69,7 @@ func (vc *Conn) WriteBuffer(buffer *buf.Buffer) error {
+ func (vc *Conn) sendRequest(p []byte) (err error) {
+ 	var addonsBytes []byte
+ 	if vc.addons != nil {
+-		addonsBytes, err = proto.Marshal(vc.addons)
+-		if err != nil {
+-			return
+-		}
++		addonsBytes = WriteAddons(vc.addons)
+ 	}
+ 
+ 	requestLen := 1  // protocol version
+diff --git a/tunnel/tunnel.go b/tunnel/tunnel.go
+index 9821fe5..594f645 100644
+--- a/tunnel/tunnel.go
++++ b/tunnel/tunnel.go
+@@ -21,7 +21,6 @@ import (
+ 	"github.com/metacubex/mihomo/component/proxydialer"
+ 	"github.com/metacubex/mihomo/component/resolver"
+ 	"github.com/metacubex/mihomo/component/slowdown"
+-	"github.com/metacubex/mihomo/component/sniffer"
+ 	C "github.com/metacubex/mihomo/constant"
+ 	"github.com/metacubex/mihomo/constant/features"
+ 	P "github.com/metacubex/mihomo/constant/provider"
+@@ -64,8 +63,7 @@ var (
+ 
+ 	findProcessMode = atomic.NewInt32Enum(process.FindProcessStrict)
+ 
+-	snifferDispatcher *sniffer.Dispatcher
+-	sniffingEnable    = false
++	sniffingEnable = false
+ 
+ 	ruleUpdateCallback = utils.NewCallback[P.RuleProvider]()
+ )
+@@ -148,13 +146,7 @@ func Status() TunnelStatus {
+ 	return status.Load()
+ }
+ 
+-func SetSniffing(b bool) {
+-	if snifferDispatcher.Enable() {
+-		configMux.Lock()
+-		sniffingEnable = b
+-		configMux.Unlock()
+-	}
+-}
++func SetSniffing(b bool) {}
+ 
+ func IsSniffing() bool {
+ 	return sniffingEnable
+@@ -247,12 +239,7 @@ func UpdateListeners(newListeners map[string]C.InboundListener) {
+ 	listeners = newListeners
+ }
+ 
+-func UpdateSniffer(dispatcher *sniffer.Dispatcher) {
+-	configMux.Lock()
+-	snifferDispatcher = dispatcher
+-	sniffingEnable = dispatcher.Enable()
+-	configMux.Unlock()
+-}
++func UpdateSniffer(_ any) {}
+ 
+ // Mode return current mode
+ func Mode() TunnelMode {
+@@ -446,11 +433,7 @@ func handleUDPConn(packet C.PacketAdapter) {
+ 
+ 	key := packet.Key()
+ 	sender, loaded := natTable.GetOrCreate(key, func() C.PacketSender {
+-		sender := newPacketSender()
+-		if sniffingEnable && snifferDispatcher.Enable() {
+-			return snifferDispatcher.UDPSniff(packet, sender)
+-		}
+-		return sender
++		return newPacketSender()
+ 	})
+ 	if !loaded {
+ 		dial := func() (C.PacketConn, C.WriteBackProxy, error) {
+@@ -530,17 +513,9 @@ func handleTCPConn(connCtx C.ConnContext) {
+ 	}
+ 
+ 	conn := connCtx.Conn()
+-	conn.ResetPeeked() // reset before sniffer
+-	if sniffingEnable && snifferDispatcher.Enable() {
+-		// Try to sniff a domain when `preHandleMetadata` failed, this is usually
+-		// caused by a "Fake DNS record missing" error when enhanced-mode is fake-ip.
+-		if snifferDispatcher.TCPSniff(conn, metadata) {
+-			// we now have a domain name
+-			preHandleFailed = false
+-		}
+-	}
++	conn.ResetPeeked()
+ 
+-	// If both trials have failed, we can do nothing but give up
++	// If preHandleMetadata failed, we can do nothing but give up
+ 	if preHandleFailed {
+ 		log.Debugln("[Metadata PreHandle] failed to sniff a domain for connection %s --> %s, give up",
+ 			metadata.SourceDetail(), metadata.RemoteAddress())
